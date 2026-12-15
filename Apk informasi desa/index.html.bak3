@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desa Sukamaju - Sistem Informasi Desa & Rekomendasi WASPAS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Supabase JS Client (Vanilla JS BaaS) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Custom Fonts & Styles -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- ================= HALAMAN AUTENTIKASI (LOGIN & REGISTER SISTEM) ================= -->
+  <div id="screen-login" class="min-h-screen flex items-center justify-center p-4 sm:p-6 no-print">
+    <div class="glass-card rounded-[32px] p-6 sm:p-8 max-w-md w-full shadow-2xl border border-white/80 space-y-6 relative overflow-hidden animate-slideUp max-h-[95vh] overflow-y-auto">
+      
+      <!-- Glow decoration -->
+      <div class="absolute -top-16 -right-16 w-36 h-36 bg-sky-400/25 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-blue-600/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <!-- Header Portal -->
+      <div class="text-center space-y-2 relative">
+        <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-700 via-sky-600 to-sky-400 items-center justify-center text-white text-2xl shadow-lg shadow-blue-600/30">
+          <i class="fa-solid fa-landmark"></i>
+        </div>
+        <div class="flex items-center justify-center space-x-1.5 pt-1">
+          <span class="text-xs font-black tracking-widest text-blue-900 uppercase">DESA SUKAMAJU</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </div>
+        <h2 id="auth-title" class="text-2xl font-black text-slate-900 tracking-tight">Portal Masuk Sistem</h2>
+        <p id="auth-subtitle" class="text-xs text-slate-500 font-medium">Silakan masuk dengan email/NIK dan kata sandi Anda.</p>
+      </div>
+
+      <!-- ================= 1. MENU LOGIN (TAMPILAN AWAL UTAMA) ================= -->
+      <div id="view-login" class="space-y-5">
+        <form id="form-login-app" onsubmit="handleFormLogin(event)" class="space-y-4">
+          <!-- Input Email / NIK -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email atau NIK</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-solid fa-user-shield"></i>
+              </span>
+              <input type="text" id="login-input-identitas" required placeholder="Masukkan email atau NIK" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            </div>
+          </div>
+
+          <!-- Input Kata Sandi -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input type="password" id="login-input-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              <button type="button" onclick="togglePasswordVisibility('login-input-password', 'btn-toggle-eye')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition" title="Lihat Sandi">
+                <i id="btn-toggle-eye" class="fa-regular fa-eye text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember me & Lupa Sandi -->
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center space-x-2 text-slate-600 font-semibold cursor-pointer">
+              <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+              <span>Ingat saya</span>
+            </label>
+            <button type="button" onclick="showToastNotification('Bantuan Masuk', 'Gunakan NIK atau email yang sudah terdaftar.')" class="font-bold text-blue-700 hover:underline">
+              Lupa Sandi?
+            </button>
+          </div>
+
+          <!-- Tombol Masuk Utama -->
+          <button type="submit" id="btn-submit-login" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white font-black text-sm shadow-xl shadow-blue-950/20 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+            <span>Masuk ke Sistem Administrasi</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </form>
+
+        <!-- Bagian Tombol Register (Di Menu Login ada Tombol Register) -->
+        <div class="pt-4 border-t border-slate-200/80 text-center space-y-2.5">
+          <p class="text-xs text-slate-500 font-medium">Belum memiliki akun terdaftar?</p>
+          <button type="button" onclick="bukaMenuRegister()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-50 to-blue-50 hover:from-sky-100 hover:to-blue-100 text-blue-700 font-extrabold text-xs border border-blue-200/80 shadow-xs transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-user-plus text-xs"></i>
+            <span>Daftar Akun Baru (Register)</span>
+          </button>
+        </div>
+
+        <!-- Opsi Coba Cepat Minimalis -->
+        <div class="pt-2 text-center">
+          <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1.5">Atau Coba Akun Demo Pengujian:</p>
+          <div class="flex items-center justify-center space-x-2">
+            <button type="button" onclick="loginCepat('admin')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg transition">Admin</button>
+            <button type="button" onclick="loginCepat('kades')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg transition">Kades</button>
+            <button type="button" onclick="loginCepat('warga')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg transition">Warga</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 2. MENU REGISTER (MUNCUL KETIKA KLIK REGISTER) ================= -->
+      <div id="view-register" class="space-y-4 hidden">
+        <form id="form-register-app" onsubmit="handleFormRegister(event)" class="space-y-3.5">
+          <!-- Nama Lengkap -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-regular fa-user"></i>
+              </span>
+              <input type="text" id="reg-nama" required placeholder="Nama lengkap sesuai KTP" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            </div>
+          </div>
+
+          <!-- Email Aktif -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Email <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-regular fa-envelope"></i>
+              </span>
+              <input type="email" id="reg-email" required placeholder="nama@email.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            </div>
+          </div>
+
+          <!-- NIK & No HP (2 Columns) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NIK (16 Digit) <span class="text-rose-500">*</span></label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                  <i class="fa-solid fa-id-card"></i>
+                </span>
+                <input type="text" id="reg-nik" required maxlength="16" placeholder="3204xxxxxxxxxxxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp / HP <span class="text-rose-500">*</span></label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                  <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                </span>
+                <input type="tel" id="reg-hp" required placeholder="08xxxxxxxxxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              </div>
+            </div>
+          </div>
+
+          <!-- Kata Sandi & Ulangi Sandi (2 Columns) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi <span class="text-rose-500">*</span></label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                  <i class="fa-solid fa-lock"></i>
+                </span>
+                <input type="password" id="reg-pass" required placeholder="Minimal 6 karakter" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ulangi Sandi <span class="text-rose-500">*</span></label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </span>
+                <input type="password" id="reg-pass-confirm" required placeholder="Ulangi sandi" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Daftar Sekarang -->
+          <button type="submit" id="btn-submit-register" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white font-black text-sm shadow-xl shadow-blue-950/20 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+            <span>Daftar Sekarang</span>
+            <i class="fa-solid fa-check text-xs"></i>
+          </button>
+        </form>
+
+        <!-- Tombol Kembali ke Menu Login -->
+        <div class="pt-2 text-center">
+          <button type="button" onclick="bukaMenuLogin()" class="text-xs font-extrabold text-blue-700 hover:text-blue-900 flex items-center justify-center mx-auto space-x-1.5 transition">
+            <i class="fa-solid fa-arrow-left text-[11px]"></i>
+            <span>Kembali ke Menu Login</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Security Trust Footer -->
+      <div class="text-center pt-2 border-t border-slate-100">
+        <p class="text-[10.5px] text-slate-400 font-medium flex items-center justify-center space-x-1">
+          <i class="fa-solid fa-shield-check text-emerald-600"></i>
+          <span>Enkripsi Aman SSL 256-bit • Standar Pelayanan Publik Kemendagri</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOP SINGLE SECURITY BANNER (RESMI KEMENDAGRI - SATU BARIS) ================= -->
+  <div id="top-security-banner" class="bg-blue-950/85 backdrop-blur-md text-white/90 text-[11px] py-1.5 px-4 text-center font-medium border-b border-white/10 flex items-center justify-center space-x-2 no-print shadow-xs hidden">
+    <i class="fa-solid fa-shield-check text-emerald-400"></i>
+    <span>Enkripsi Aman SSL 256-bit • Standar Pelayanan Publik Kemendagri & BSrE</span>
+  </div>
+
+  <!-- ================= TOP NAVIGATION BAR ONLY (DRIBBBLE STYLE) ================= -->
+  <header id="main-app-header" class="glass-header sticky top-0 z-40 shadow-sm transition-all no-print hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+      
+      <!-- Left: Village Brand & Status -->
+      <div class="flex items-center justify-between w-full sm:w-auto">
+        <div class="flex items-center space-x-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-700 via-sky-600 to-sky-400 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-blue-600/30">
+            <i class="fa-solid fa-landmark"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-1.5">
+              <span class="text-xs font-black tracking-wider text-blue-900 uppercase">DESA SUKAMAJU</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-semibold">Sistem Administrasi & SPK Desa</p>
+          </div>
+        </div>
+
+        <!-- Mobile User Avatar & Notif -->
+        <div class="flex sm:hidden items-center space-x-2">
+          <button onclick="showToastNotification('Notifikasi Sistem', 'Tidak ada permohonan tertunda baru.')" class="relative p-2 text-slate-700 hover:text-blue-700 transition" title="Notifikasi">
+            <i class="fa-regular fa-bell text-lg"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+          </button>
+          <button onclick="toggleDropdownProfil(event)" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-blue-500/30 cursor-pointer" title="Menu Akun">
+            <img id="header-user-avatar-mobile" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80" alt="Avatar Akun" class="w-full h-full object-cover">
+          </button>
+        </div>
+      </div>
+
+      <!-- Center: EXCLUSIVE TOP NAVIGATION BAR (4 TABS) -->
+      <nav class="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 text-xs font-bold w-full sm:w-auto overflow-x-auto shadow-inner">
+        <!-- Tab 1: Beranda -->
+        <button onclick="handleNavAction('beranda')" id="top-tab-beranda" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-blue-800 bg-white shadow-sm flex items-center justify-center space-x-1.5 transition-all duration-200">
+          <i class="fa-solid fa-shapes text-sm text-blue-600"></i>
+          <span>Beranda</span>
+        </button>
+
+        <!-- Tab 2: Kependudukan -->
+        <button onclick="handleNavAction('kependudukan')" id="top-tab-kependudukan" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center justify-center space-x-1.5 transition-all duration-200">
+          <i class="fa-solid fa-user-group text-sm text-slate-400"></i>
+          <span>Kependudukan</span>
+          <span id="badge-top-warga" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-blue-600 text-white font-black leading-none">12</span>
+        </button>
+
+        <!-- Tab 3: Layanan Surat -->
+        <button onclick="handleNavAction('surat')" id="top-tab-surat" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center justify-center space-x-1.5 transition-all duration-200">
+          <i class="fa-regular fa-file-lines text-sm text-slate-400"></i>
+          <span>Layanan Surat</span>
+          <span id="badge-top-surat" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-black leading-none">3</span>
+        </button>
+
+        <!-- Tab 4: WASPAS -->
+        <button onclick="handleNavAction('waspas')" id="top-tab-waspas" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center justify-center space-x-1.5 transition-all duration-200">
+          <i class="fa-solid fa-chart-column text-sm text-slate-400"></i>
+          <span>WASPAS</span>
+        </button>
+      </nav>
+
+      <!-- Right: User Identity Profile with Dropdown & Supabase Avatar (Desktop) -->
+      <div class="hidden sm:flex items-center space-x-3.5">
+        <button onclick="showToastNotification('Notifikasi Sistem', 'Tidak ada permohonan tertunda baru.')" class="relative p-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50/80 rounded-xl transition" title="Notifikasi Baru">
+          <i class="fa-regular fa-bell text-lg"></i>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+        </button>
+        
+        <!-- User Profile Dropdown Button -->
+        <div class="relative">
+          <button onclick="toggleDropdownProfil(event)" id="btn-profil-user-desktop" class="flex items-center space-x-2.5 pl-3 py-1.5 pr-2 rounded-2xl hover:bg-slate-100/90 transition border border-transparent hover:border-slate-200 cursor-pointer group">
+            <div class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-blue-500/25 bg-slate-200 flex-shrink-0 shadow-sm relative">
+              <img id="header-user-avatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80" alt="Avatar Pengguna" class="w-full h-full object-cover">
+            </div>
+            <div class="text-left leading-tight">
+              <p id="header-user-name" class="text-xs font-extrabold text-slate-900">fifi</p>
+              <p id="header-user-role" class="text-[10.5px] font-semibold text-blue-700">Warga Terdaftar</p>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-1 group-hover:text-blue-600 transition"></i>
+          </button>
+
+          <!-- Input File Tersembunyi untuk Supabase Avatar Upload -->
+          <input type="file" id="input-upload-avatar" accept="image/*" class="hidden" onchange="handleUploadFotoProfil(event)">
+
+          <!-- Dropdown Profil Menu -->
+          <div id="dropdown-profil-menu" class="hidden absolute right-0 mt-2 w-64 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-100 p-3 z-50 animate-slideUp">
+            <!-- Profile Header in Dropdown -->
+            <div class="p-2 border-b border-slate-100 mb-2">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-blue-500/30 flex-shrink-0 shadow-xs">
+                  <img id="menu-user-avatar-preview" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80" alt="Avatar Preview" class="w-full h-full object-cover">
+                </div>
+                <div class="overflow-hidden">
+                  <p id="menu-user-name" class="font-black text-sm text-slate-900 truncate">fifi</p>
+                  <p id="menu-user-id" class="text-[11px] text-slate-500 font-mono truncate">NIK. 3204120803780001</p>
+                </div>
+              </div>
+              <div class="mt-2 inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="menu-user-role-badge">Warga Terdaftar • Aktif</span>
+              </div>
+            </div>
+
+            <!-- FITUR UTAMA: UBAH FOTO PROFIL PERMANEN (SUPABASE BAAS) -->
+            <div class="py-1">
+              <button type="button" onclick="triggerPilihFoto()" class="w-full text-left px-2.5 py-2 rounded-xl bg-blue-50/80 hover:bg-blue-100 text-xs font-bold text-blue-700 flex items-center justify-between transition cursor-pointer group">
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs shadow-xs">
+                    <i class="fa-solid fa-camera"></i>
+                  </div>
+                  <span>Ubah Foto Profil</span>
+                </div>
+                <span class="text-[10px] bg-white px-1.5 py-0.5 rounded border border-blue-200 text-blue-700 font-semibold shadow-2xs">Upload</span>
+              </button>
+            </div>
+
+            <div class="border-t border-slate-100 my-1.5"></div>
+
+            <!-- Ganti Akun Cepat (Demo Roles) -->
+            <div class="py-0.5">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-1">Ganti Akun Cepat</p>
+              <button onclick="loginCepat('admin')" class="w-full text-left px-2 py-1 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-user-shield text-blue-600 w-3.5"></i>
+                <span>Admin (Bpk. Ahmad)</span>
+              </button>
+              <button onclick="loginCepat('kades')" class="w-full text-left px-2 py-1 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-award text-amber-500 w-3.5"></i>
+                <span>Kades (Bpk. H. Suryana)</span>
+              </button>
+            </div>
+
+            <div class="border-t border-slate-100 my-1.5"></div>
+
+            <!-- Logout Button -->
+            <button onclick="handleLogout()" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-50 text-xs font-bold text-rose-600 flex items-center space-x-2 transition cursor-pointer">
+              <i class="fa-solid fa-arrow-right-from-bracket w-4 text-rose-500"></i>
+              <span>Keluar (Logout)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= SCROLLABLE MAIN CONTENT AREA ================= -->
+  <main id="main-app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-20 space-y-6 no-print hidden">
+
+    <!-- ================= 1. SCREEN: BERANDA ================= -->
+    <section id="screen-beranda" class="space-y-6 animate-fadeIn">
+
+      <!-- Welcome Card Banner -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center space-x-2 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span class="text-[11px] font-black tracking-wider text-emerald-800 uppercase">SISTEM AKTIF & TERHUBUNG</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Selamat Datang,</h2>
+          <p class="text-sm text-slate-600 font-medium"><span id="welcome-user-name">Bpk. Ahmad</span> <span class="text-sky-400">•</span> <span id="welcome-user-role">Admin Desa Sukamaju</span></p>
+        </div>
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-3xl bg-blue-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-lg shadow-blue-600/30 flex-shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+      </div>
+
+      <!-- Main Action Buttons with High-Contrast Blue Icons -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-black text-white/90 uppercase tracking-wider drop-shadow-sm flex items-center">
+          <i class="fa-solid fa-bolt mr-2 text-sky-200"></i> Pintasan Utama
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Button 1: Tambah Warga -->
+          <button onclick="bukaModalTambahWarga()" class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 active:scale-[0.99] text-white p-4 sm:p-5 rounded-2xl font-extrabold text-sm flex items-center justify-center space-x-3.5 shadow-lg shadow-blue-950/20 transition group">
+            <div class="w-10 h-10 rounded-xl bg-white text-blue-700 flex items-center justify-center text-base shadow-sm group-hover:scale-110 transition flex-shrink-0">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <span>+ Tambah Warga</span>
+          </button>
+          
+          <!-- Button 2: Buat Surat Pengantar -->
+          <button onclick="handleNavAction('surat')" class="glass-card hover:bg-white active:scale-[0.99] text-slate-800 p-4 sm:p-5 rounded-2xl font-extrabold text-sm flex items-center justify-center space-x-3.5 shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/80 flex items-center justify-center text-base group-hover:scale-110 transition flex-shrink-0">
+              <i class="fa-regular fa-file-lines"></i>
+            </div>
+            <span>Buat Surat Pengantar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Cards (4 Columns on Desktop, 2 on Mobile) -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-black text-white/90 uppercase tracking-wider drop-shadow-sm flex items-center">
+          <i class="fa-solid fa-chart-pie mr-2 text-sky-200"></i> Ringkasan Data Desa
+        </h3>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- Card 1: Total Warga -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between h-36 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-xs sm:text-sm font-bold text-slate-700">Total Warga</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-users text-sm"></i>
+              </div>
+            </div>
+            <div>
+              <p id="stat-total-warga" class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">2.845</p>
+              <p class="text-xs font-bold text-emerald-700 mt-1 flex items-center">
+                <i class="fa-solid fa-arrow-trend-up mr-1 text-[10px]"></i> +12 jiwa bulan ini
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 2: Kepala Keluarga -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between h-36 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-xs sm:text-sm font-bold text-slate-700">Kepala Keluarga</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-people-roof text-sm"></i>
+              </div>
+            </div>
+            <div>
+              <p class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">842</p>
+              <p class="text-xs font-medium text-slate-400 mt-1">Tercatat resmi di KK</p>
+            </div>
+          </div>
+
+          <!-- Card 3: Surat Terbit -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between h-36 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-xs sm:text-sm font-bold text-slate-700">Surat Terbit</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center flex-shrink-0">
+                <i class="fa-regular fa-envelope-open text-sm"></i>
+              </div>
+            </div>
+            <div>
+              <p id="stat-total-surat" class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">128</p>
+              <p class="text-xs font-medium text-slate-400 mt-1">Periode berjalan</p>
+            </div>
+          </div>
+
+          <!-- Card 4: Bantuan UMKM -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between h-36 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-xs sm:text-sm font-bold text-slate-700">Bantuan UMKM</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-award text-sm"></i>
+              </div>
+            </div>
+            <div>
+              <p class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">45</p>
+              <p class="text-xs font-bold text-blue-700 mt-1">Ranking WASPAS</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Mid Section: Evaluasi Sistem & Aktivitas Terkini -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+        <!-- Evaluasi Sistem (SUS Score) -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-1.5">
+            <span class="text-xs font-black tracking-wider text-blue-900 uppercase flex items-center">
+              <i class="fa-solid fa-clipboard-check mr-1.5 text-blue-600"></i> EVALUASI SISTEM
+            </span>
+            <h4 class="text-lg font-black text-slate-900">Skor Usabilitas (SUS)</h4>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Kategori <span class="font-bold text-slate-800">Baik & Memuaskan</span> melampaui benchmark standar industri desa.
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase">Status Pengujian</p>
+              <p class="text-sm font-extrabold text-emerald-700">Acceptable (Grade B)</p>
+            </div>
+            <div class="w-20 h-20 sus-circle-gauge flex-shrink-0 shadow-md">
+              <div class="w-14 h-14 sus-circle-gauge-inner">
+                <span class="text-base font-black text-slate-900">74.5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aktivitas Pelayanan Terkini -->
+        <div class="lg:col-span-2 glass-card rounded-3xl p-6 space-y-3.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center">
+              <i class="fa-solid fa-clock-rotate-left mr-2 text-blue-600"></i> Aktivitas Pelayanan Terkini
+            </h3>
+            <button onclick="handleNavAction('surat')" class="text-xs font-bold text-blue-700 hover:text-blue-900 transition flex items-center">
+              Lihat Antrean <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between hover:bg-white transition">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-base flex-shrink-0">
+                  <i class="fa-regular fa-file-lines"></i>
+                </div>
+                <div>
+                  <h5 class="text-sm font-black text-slate-900">SKTM • Ny. Siti Aminah</h5>
+                  <p class="text-xs text-slate-500">Keringanan Biaya Pendidikan Siswa</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                  Menunggu
+                </span>
+                <p class="text-[11px] text-slate-400 mt-1">10 mnt lalu</p>
+              </div>
+            </div>
+
+            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between hover:bg-white transition">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-base flex-shrink-0">
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                  <h5 class="text-sm font-black text-slate-900">WASPAS Tahap 2</h5>
+                  <p class="text-xs text-slate-500">Ranking UMKM Kuliner selesai dievaluasi</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Selesai
+                </span>
+                <p class="text-[11px] text-slate-400 mt-1">35 mnt lalu</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= 2. SCREEN: DATA KEPENDUDUKAN ================= -->
+    <section id="screen-kependudukan" class="space-y-5 hidden animate-fadeIn">
+      <div class="glass-card rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-black tracking-wider text-blue-900 uppercase flex items-center">
+            <i class="fa-solid fa-database mr-1.5 text-blue-600"></i> DATABASE PENDUDUK DESA
+          </span>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight mt-1">Data Kependudukan</h2>
+          <p class="text-xs sm:text-sm text-slate-500">2.845 warga terdaftar secara resmi di database Desa Sukamaju</p>
+        </div>
+        <button onclick="bukaModalTambahWarga()" class="bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white px-5 py-3 rounded-2xl text-xs font-bold flex items-center space-x-2 shadow-md shadow-blue-950/20 active:scale-95 transition">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span>Tambah Warga Baru</span>
+        </button>
+      </div>
+
+      <!-- Search Bar & Dropdown Filters (Real-Time Filter) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Search Input -->
+        <div class="md:col-span-6 relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+          <input type="text" id="input-search-warga" oninput="filterWargaList()" placeholder="Cari nama, NIK, atau profesi warga..." class="w-full bg-white/95 border border-white/80 rounded-2xl pl-11 pr-4 py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition">
+        </div>
+
+        <!-- Filter Dropdown 1: Semua Wilayah -->
+        <div class="md:col-span-3 relative">
+          <select id="filter-wilayah" onchange="filterWargaList()" class="w-full bg-white/95 border border-white/80 rounded-2xl pl-3.5 pr-8 py-3 font-bold text-xs text-slate-700 appearance-none hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition cursor-pointer">
+            <option value="semua">Semua Wilayah</option>
+            <option value="krajan">Dusun Krajan</option>
+            <option value="margamulya">Dusun Margamulya</option>
+            <option value="sukaresmi">Dusun Sukaresmi</option>
+            <option value="pasirjaya">Dusun Pasirjaya</option>
+          </select>
+          <i class="fa-solid fa-chevron-down absolute right-3.5 top-4 text-[10px] text-slate-400 pointer-events-none"></i>
+        </div>
+
+        <!-- Filter Dropdown 2: Status Bansos -->
+        <div class="md:col-span-3 relative">
+          <select id="filter-bansos" onchange="filterWargaList()" class="w-full bg-white/95 border border-white/80 rounded-2xl pl-3.5 pr-8 py-3 font-bold text-xs text-slate-700 appearance-none hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition cursor-pointer">
+            <option value="semua">Status Bansos (Semua)</option>
+            <option value="prasejahtera">Prasejahtera / Desil 1</option>
+            <option value="desil 2">Desil 2 (Menengah Bawah)</option>
+            <option value="bantuan usaha">Bantuan Usaha UMKM</option>
+            <option value="mandiri">Mandiri / Non-Bansos</option>
+          </select>
+          <i class="fa-solid fa-chevron-down absolute right-3.5 top-4 text-[10px] text-slate-400 pointer-events-none"></i>
+        </div>
+      </div>
+
+      <!-- Citizen Cards Container with max-height and internal scroll -->
+      <div id="warga-card-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[580px] overflow-y-auto pr-2 pb-2 scroll-smooth">
+        <!-- Card 1: Bpk. Supardi -->
+        <div class="citizen-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3.5 transition hover:shadow-md" data-nama="supardi" data-nik="3204120803780001" data-wilayah="krajan" data-bansos="prasejahtera">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center space-x-3.5">
+              <div class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 ring-2 ring-blue-500/20">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Bpk. Supardi" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900 leading-tight">Bpk. Supardi</h4>
+                <p class="text-xs font-mono text-slate-400 tracking-wide mt-0.5">NIK: 3204120803780001</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end space-y-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Kepala Keluarga</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Prasejahtera</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-600 border-t border-slate-100">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Profesi</span>
+              <span class="font-bold text-slate-800">Petani / Buruh Tani</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Domisili</span>
+              <span class="font-bold text-slate-800">RT 01 / RW 02, Dusun Krajan</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+            <span class="text-[11px] font-mono text-slate-400">No. KK: 3204121908000045</span>
+            <div class="flex items-center space-x-2">
+              <button onclick="bukaModalEditWarga('Bpk. Supardi', '3204120803780001', '3204121908000045', 'RT 01 / RW 02', 'Petani / Buruh Tani')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Edit</button>
+              <button class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl transition">Detail</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Ibu Warsiti -->
+        <div class="citizen-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3.5 transition hover:shadow-md" data-nama="warsiti" data-nik="3204124509820003" data-wilayah="krajan" data-bansos="bantuan usaha">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center space-x-3.5">
+              <div class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 ring-2 ring-blue-500/20">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80" alt="Ibu Warsiti" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900 leading-tight">Ibu Warsiti</h4>
+                <p class="text-xs font-mono text-slate-400 tracking-wide mt-0.5">NIK: 3204124509820003</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end space-y-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Istri</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Bantuan Usaha</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-600 border-t border-slate-100">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Profesi</span>
+              <span class="font-bold text-slate-800">Pedagang Kecil Warung</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Domisili</span>
+              <span class="font-bold text-slate-800">RT 01 / RW 02, Dusun Krajan</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+            <span class="text-[11px] font-mono text-slate-400">No. KK: 3204121908000045</span>
+            <div class="flex items-center space-x-2">
+              <button onclick="bukaModalEditWarga('Ibu Warsiti', '3204124509820003', '3204121908000045', 'RT 01 / RW 02', 'Pedagang Kecil Warung')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Edit</button>
+              <button class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl transition">Detail</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Bpk. Joko Santoso -->
+        <div class="citizen-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3.5 transition hover:shadow-md" data-nama="joko santoso" data-nik="3204121406850002" data-wilayah="margamulya" data-bansos="desil 2">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center space-x-3.5">
+              <div class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 ring-2 ring-blue-500/20">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80" alt="Bpk. Joko Santoso" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900 leading-tight">Bpk. Joko Santoso</h4>
+                <p class="text-xs font-mono text-slate-400 tracking-wide mt-0.5">NIK: 3204121406850002</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end space-y-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Kepala Keluarga</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Desil 2</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-600 border-t border-slate-100">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Profesi</span>
+              <span class="font-bold text-slate-800">Buruh Harian Lepas</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Tanggungan</span>
+              <span class="font-bold text-slate-800">4 Anak Sekolah</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+            <span class="text-[11px] font-mono text-slate-400">No. KK: 3204120302110088</span>
+            <div class="flex items-center space-x-2">
+              <button onclick="bukaModalEditWarga('Bpk. Joko Santoso', '3204121406850002', '3204120302110088', 'RT 02 / RW 01', 'Buruh Harian Lepas')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Edit</button>
+              <button class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl transition">Detail</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Sdr. Rian Hidayat -->
+        <div class="citizen-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3.5 transition hover:shadow-md" data-nama="rian hidayat" data-nik="3204122111950004" data-wilayah="margamulya" data-bansos="mandiri">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center space-x-3.5">
+              <div class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 ring-2 ring-blue-500/20">
+                <img src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&auto=format&fit=crop&q=80" alt="Sdr. Rian Hidayat" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900 leading-tight">Sdr. Rian Hidayat</h4>
+                <p class="text-xs font-mono text-slate-400 tracking-wide mt-0.5">NIK: 3204122111950004</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end space-y-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Pemuda</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">Mandiri</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-600 border-t border-slate-100">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Usaha</span>
+              <span class="font-bold text-slate-800">Bengkel Las & Motor</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Domisili</span>
+              <span class="font-bold text-slate-800">RT 03 / RW 02, Dusun Margamulya</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+            <span class="text-[11px] font-mono text-slate-400">No. KK: 3204120302110099</span>
+            <div class="flex items-center space-x-2">
+              <button onclick="bukaModalEditWarga('Sdr. Rian Hidayat', '3204122111950004', '3204120302110099', 'RT 03 / RW 02', 'Bengkel Las & Motor')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Edit</button>
+              <button class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl transition">Detail</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. SCREEN: LAYANAN SURAT DESA ================= -->
+    <section id="screen-surat" class="space-y-6 hidden animate-fadeIn">
+      
+      <!-- Top Banner Card -->
+      <div class="bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#047857] rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-emerald-950/20 relative overflow-hidden">
+        <i class="fa-regular fa-file-lines absolute right-[-10px] bottom-[-20px] text-[130px] text-white/5 pointer-events-none"></i>
+
+        <div class="space-y-3 z-10 relative">
+          <div class="flex items-center justify-between text-xs">
+            <span class="inline-flex items-center space-x-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full text-emerald-100 text-[11px] font-extrabold border border-white/20">
+              <i class="fa-solid fa-circle-check text-emerald-300"></i>
+              <span>Sistem e-Surat Otomatis</span>
+            </span>
+            <span class="text-emerald-100/90 text-xs font-semibold">Hari ini, 09 Nov 2026</span>
+          </div>
+
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Cetak Surat Pengantar</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-lg leading-relaxed">
+              Verifikasi instan NIK kependudukan, cetak resmi ber-QR Code & notifikasi WhatsApp otomatis ke warga pemohon.
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-2 pt-2 overflow-x-auto text-xs font-bold">
+            <button onclick="filterStatusSurat('perlu')" id="tab-surat-perlu" class="px-3.5 py-1.5 rounded-full bg-white text-emerald-900 shadow-sm flex items-center space-x-1.5 transition">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span id="badge-label-perlu">Perlu Dicetak (3)</span>
+            </button>
+            <button onclick="filterStatusSurat('semua')" id="tab-surat-semua" class="px-3.5 py-1.5 rounded-full bg-white/15 text-white hover:bg-white/25 border border-white/20 transition">
+              <span id="badge-label-semua">Semua (8)</span>
+            </button>
+            <button onclick="filterStatusSurat('selesai')" id="tab-surat-selesai" class="px-3.5 py-1.5 rounded-full bg-white/15 text-white hover:bg-white/25 border border-white/20 transition">
+              Selesai (125)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan Cepat 4 Format -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-black text-white/90 uppercase tracking-wider drop-shadow-sm flex items-center">
+            <i class="fa-solid fa-bolt mr-2 text-sky-200"></i> Pilihan Cepat Format Surat
+          </h3>
+          <span class="text-xs text-sky-100 font-bold">4 Format Aktif</span>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div onclick="pilihFormatSuratCepat('SKTM')" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-emerald-500 hover:shadow-lg transition flex flex-col justify-between group">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg group-hover:scale-110 transition shadow-sm">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-orange-100 text-orange-800">Populer</span>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition">Pengantar SKTM</h4>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">Keterangan Tidak Mampu</p>
+            </div>
+          </div>
+
+          <div onclick="pilihFormatSuratCepat('DOMISILI')" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-emerald-500 hover:shadow-lg transition flex flex-col justify-between group">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg group-hover:scale-110 transition shadow-sm">
+                <i class="fa-solid fa-house"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-100 text-emerald-800">Cepat</span>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition">Keterangan Domisili</h4>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">Warga tinggal & pindah</p>
+            </div>
+          </div>
+
+          <div onclick="pilihFormatSuratCepat('USAHA')" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-emerald-500 hover:shadow-lg transition flex flex-col justify-between group">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg group-hover:scale-110 transition shadow-sm">
+                <i class="fa-solid fa-store"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-100 text-teal-800">Kredit/NIB</span>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition">Pengantar Usaha</h4>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">UMKM binaan desa</p>
+            </div>
+          </div>
+
+          <div onclick="pilihFormatSuratCepat('LAHIR')" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-emerald-500 hover:shadow-lg transition flex flex-col justify-between group">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg group-hover:scale-110 transition shadow-sm">
+                <i class="fa-solid fa-baby"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-purple-100 text-purple-800">Vital</span>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition">Lahir / Kematian</h4>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">Keterangan resmi sipil</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pratinjau Format Terpilih -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-stamp text-blue-600 text-base"></i>
+            <h3 class="font-black text-sm text-slate-900">Pratinjau Format Terpilih</h3>
+          </div>
+          <span class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Standar Kemendagri</span>
+          </span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="text-center pb-3 border-b-2 border-slate-900/80 space-y-0.5">
+            <p class="text-[10px] sm:text-xs font-bold uppercase text-slate-500 tracking-wider">PEMERINTAH KABUPATEN BOGOR • KECAMATAN MEKARSARI</p>
+            <h4 class="text-sm sm:text-base font-black uppercase text-slate-900 tracking-tight">KANTOR DESA SUKAMAJU</h4>
+            <p class="text-[9.5px] sm:text-[10.5px] text-slate-400 italic">Jl. Balai Desa No. 01 Sukamaju Kode Pos 16810</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Nomor Registrasi:</span>
+              <span id="preview-no-surat" class="font-mono font-bold text-slate-900">470 / 114 / SKTM / XI / 2026</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-bold">Keperluan Pokok:</span>
+              <span id="preview-keperluan" class="font-bold text-slate-800">Keringanan Biaya Pendidikan / Beasiswa</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white text-lg shadow-sm">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <div class="text-[11px] text-slate-600 leading-tight">
+                <span class="font-bold block text-slate-800">BSrE Certified QR</span>
+                <span class="text-[10px] text-slate-400">TTE Sah Kepala Desa Sukamaju</span>
+              </div>
+            </div>
+            <div class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+              <i class="fa-solid fa-check-double text-emerald-600"></i>
+              <span>STEMPEL RESMI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Antrean Permohonan -->
+      <div class="space-y-3.5">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <h3 class="text-xs font-black text-white/90 uppercase tracking-wider drop-shadow-sm flex items-center">
+              <i class="fa-solid fa-list-check mr-2 text-sky-200"></i> Antrean Permohonan Surat
+            </h3>
+            <p id="antrean-counter-label" class="text-xs text-sky-100 mt-0.5">3 warga menunggu pemrosesan dan pencetakan berkas</p>
+          </div>
+          <button class="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition">
+            <i class="fa-solid fa-sliders text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Dynamic Container for Queue Cards -->
+        <div id="antrean-surat-container" class="space-y-3">
+          
+          <!-- Item 1: Bpk. Supardi -->
+          <div class="queue-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3 hover:shadow-md transition" data-nik="3204120803780001" data-nama="Bpk. Supardi">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
+                  Prioritas Pendidikan
+                </span>
+                <span class="text-[11px] text-slate-400">10 mnt lalu</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Siap Cetak</span>
+              </span>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">SKTM untuk Beasiswa Sekolah</h4>
+            </div>
+
+            <div class="flex items-center space-x-3 pt-1 border-t border-slate-100">
+              <div class="w-10 h-10 rounded-full overflow-hidden bg-slate-100 ring-2 ring-blue-500/20 flex-shrink-0">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Bpk. Supardi" class="w-full h-full object-cover">
+              </div>
+              <div class="text-xs">
+                <p class="font-bold text-slate-900">Bpk. Supardi <span class="font-normal text-slate-400">(46 th)</span></p>
+                <p class="text-[11px] font-mono text-slate-400">NIK: 3204120803780001 • RT 03 / RW 01</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <button onclick="cetakSuratResmi('Bpk. Supardi', '3204120803780001', 'Surat Keterangan Tidak Mampu (SKTM)', 'Permohonan beasiswa sekolah anak', 'RT 03 / RW 01 Dusun Pasirjaya', 'Petani / Buruh Tani')" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-xl text-xs font-extrabold shadow-sm flex items-center justify-center space-x-1.5 transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak PDF</span>
+              </button>
+              <button type="button" class="btn-kirim-wa w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                <span>Kirim WA</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Item 2: Ibu Warsiti -->
+          <div class="queue-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3 hover:shadow-md transition">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
+                  Izin Usaha Mikro
+                </span>
+                <span class="text-[11px] text-slate-400">35 mnt lalu</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-800 border border-blue-200 flex items-center space-x-1">
+                <i class="fa-regular fa-clock text-[9px]"></i>
+                <span>Menunggu TTD</span>
+              </span>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">Surat Domisili Usaha Warung</h4>
+            </div>
+
+            <div class="flex items-center space-x-3 pt-1 border-t border-slate-100">
+              <div class="w-10 h-10 rounded-full overflow-hidden bg-slate-100 ring-2 ring-blue-500/20 flex-shrink-0">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80" alt="Ibu Warsiti" class="w-full h-full object-cover">
+              </div>
+              <div class="text-xs">
+                <p class="font-bold text-slate-900">Ibu Warsiti <span class="font-normal text-slate-400">(39 th)</span></p>
+                <p class="text-[11px] text-slate-500">Usaha: Warung Sembako Berkah • NIK: 3204124509820003</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-between text-xs text-sky-800">
+              <span class="flex items-center space-x-1.5 text-[11px]">
+                <i class="fa-solid fa-circle-info text-sky-600"></i>
+                <span>Berkas digital terkirim ke gawai Kades</span>
+              </span>
+              <button onclick="showToastNotification('Pengingat Terkirim', 'Notifikasi SMS/WA telah dikirim ke gawai Kepala Desa.')" class="font-bold text-sky-900 underline text-[11px]">Ingatkan</button>
+            </div>
+          </div>
+
+          <!-- Item 3: Bpk. Mulyono -->
+          <div class="queue-card glass-card rounded-2xl p-5 border-l-4 border-l-rose-500 shadow-sm space-y-3 hover:shadow-md transition" data-nik="3204121599630002" data-nama="Bpk. Mulyono">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-800 border border-rose-200">
+                  Kesehatan Mendesak
+                </span>
+                <span class="text-[11px] text-slate-400">1 jam lalu</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Siap Cetak</span>
+              </span>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">SKTM Pengobatan Rumah Sakit</h4>
+            </div>
+
+            <div class="flex items-center space-x-3 pt-1 border-t border-slate-100">
+              <div class="w-10 h-10 rounded-full overflow-hidden bg-slate-100 ring-2 ring-blue-500/20 flex-shrink-0">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80" alt="Bpk. Mulyono" class="w-full h-full object-cover">
+              </div>
+              <div class="text-xs">
+                <p class="font-bold text-slate-900">Bpk. Mulyono <span class="font-normal text-slate-400">(61 th)</span></p>
+                <p class="text-[11px] text-slate-500">Rujukan: RSUD Soreang (Poli Jantung) • NIK: 3204121599630002</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <button onclick="cetakSuratResmi('Bpk. Mulyono', '3204121599630002', 'Surat Keterangan Tidak Mampu (SKTM)', 'Pengobatan Rujukan RSUD Soreang', 'RT 02 / RW 03 Dusun Margamulya', 'Pensiunan')" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-xl text-xs font-extrabold shadow-sm flex items-center justify-center space-x-1.5 transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak PDF</span>
+              </button>
+              <button type="button" class="btn-kirim-wa w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                <span>Kirim WA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buat Surat Pengantar Baru Button (Now FULLY FUNCTIONAL!) -->
+      <div class="pt-2">
+        <button onclick="bukaModalBuatSuratBaru()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white font-black text-sm shadow-xl shadow-blue-950/20 active:scale-[0.99] transition flex items-center justify-center space-x-2 group">
+          <div class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center group-hover:scale-110 transition">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </div>
+          <span>Buat Surat Pengantar Baru</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 4. SCREEN: REKOMENDASI WASPAS ================= -->
+    <section id="screen-waspas" class="space-y-6 hidden animate-fadeIn">
+      <!-- Top Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span>SPK Rekomendasi 2026</span>
+          </span>
+          <span class="text-xs font-extrabold text-slate-500 tracking-wide uppercase">Model WASPAS</span>
+        </div>
+
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Bantuan Modal UMKM Desa</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl leading-relaxed">
+            Penetapan prioritas penerima stimulan usaha secara objektif berbasis multi-kriteria pembobotan matematis tanpa bias.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-100 flex flex-col justify-between">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Target Alokasi</span>
+            <p class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">15 <span class="text-xs font-semibold text-slate-500">Penerima</span></p>
+          </div>
+          <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-100 flex flex-col justify-between">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Status Perhitungan</span>
+            <p class="text-xs sm:text-sm font-black text-emerald-700 flex items-center mt-0.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Optimal (&lambda; = 0.5)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bobot Penilaian -->
+      <div class="glass-card rounded-3xl p-6 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-sliders text-blue-600 text-sm"></i>
+            <h3 class="font-black text-sm text-slate-900">Bobot Penilaian</h3>
+          </div>
+          <span class="text-xs font-bold text-slate-400">4 Kriteria Evaluasi</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white/80 p-3 rounded-2xl border border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Pendapatan (Cost)</span>
+            <span class="text-xs font-black text-rose-600">30%</span>
+          </div>
+          <div class="bg-white/80 p-3 rounded-2xl border border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Tanggungan (Ben)</span>
+            <span class="text-xs font-black text-emerald-600">25%</span>
+          </div>
+          <div class="bg-white/80 p-3 rounded-2xl border border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Kelayakan Tempat</span>
+            <span class="text-xs font-black text-blue-600">25%</span>
+          </div>
+          <div class="bg-white/80 p-3 rounded-2xl border border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Potensi Usaha</span>
+            <span class="text-xs font-black text-teal-600">20%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sync Bar & Hitung Ulang -->
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center space-x-2 text-xs font-bold text-white drop-shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Sinkron: Hari ini, 09:15 WIB</span>
+        </div>
+        <button onclick="eksekusiHitungUlangWASPAS()" class="glass-card hover:bg-white px-4 py-2 rounded-xl text-xs font-bold text-blue-900 flex items-center space-x-1.5 shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-rotate text-blue-600"></i>
+          <span>Hitung Ulang</span>
+        </button>
+      </div>
+
+      <!-- Daftar Perangkingan -->
+      <div class="space-y-3.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-black text-white/90 uppercase tracking-wider drop-shadow-sm flex items-center">
+            <i class="fa-solid fa-trophy mr-2 text-amber-300"></i> Daftar Perangkingan
+          </h3>
+          <span class="text-xs text-sky-100 font-bold">Indeks Q Tertinggi</span>
+        </div>
+
+        <div class="space-y-3.5">
+          <!-- Rank 1 -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 hover:shadow-lg transition">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 font-black text-base flex items-center justify-center flex-shrink-0 shadow-sm">
+                  1
+                </div>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <h4 class="font-black text-base text-slate-900">Bpk. Supardi</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">
+                      Emas
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Bengkel Las & Fabrikasi Logam</p>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <p class="text-xl sm:text-2xl font-black text-emerald-700 tracking-tight">0.884</p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 mt-0.5">
+                  Prioritas 1
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-500 to-teal-600 h-2.5 rounded-full" style="width: 88.4%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+              <span class="font-mono text-slate-400 text-[11px]">NIK: ••••01 • Desil 1</span>
+              <button onclick="bukaDetailSkorWASPAS('Bpk. Supardi', '0.884', '0.892', '0.876', '1')" class="font-bold text-blue-700 hover:text-blue-900 transition flex items-center">
+                <span>Detail Skor</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rank 2 -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 hover:shadow-lg transition">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-800 font-black text-base flex items-center justify-center flex-shrink-0 shadow-sm">
+                  2
+                </div>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <h4 class="font-black text-base text-slate-900">Ibu Warsiti</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700 border border-slate-300">
+                      Perak
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Produksi Keripik Singkong & Olahan</p>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <p class="text-xl sm:text-2xl font-black text-emerald-700 tracking-tight">0.842</p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 mt-0.5">
+                  Prioritas 2
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-500 to-teal-600 h-2.5 rounded-full" style="width: 84.2%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+              <span class="font-mono text-slate-400 text-[11px]">NIK: ••••14 • Desil 2</span>
+              <button onclick="bukaDetailSkorWASPAS('Ibu Warsiti', '0.842', '0.850', '0.834', '2')" class="font-bold text-blue-700 hover:text-blue-900 transition flex items-center">
+                <span>Detail Skor</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rank 3 -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 hover:shadow-lg transition">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-800 font-black text-base flex items-center justify-center flex-shrink-0 shadow-sm">
+                  3
+                </div>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <h4 class="font-black text-base text-slate-900">Bpk. Joko Santoso</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">
+                      Perunggu
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Ternak Bebek Petelur & Unggas</p>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <p class="text-xl sm:text-2xl font-black text-emerald-700 tracking-tight">0.795</p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 mt-0.5">
+                  Prioritas 3
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-500 to-teal-600 h-2.5 rounded-full" style="width: 79.5%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+              <span class="font-mono text-slate-400 text-[11px]">NIK: ••••27 • Desil 2</span>
+              <button onclick="bukaDetailSkorWASPAS('Bpk. Joko Santoso', '0.795', '0.805', '0.785', '3')" class="font-bold text-blue-700 hover:text-blue-900 transition flex items-center">
+                <span>Detail Skor</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rank 4 -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 hover:shadow-lg transition opacity-95">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 font-black text-base flex items-center justify-center flex-shrink-0 shadow-sm">
+                  4
+                </div>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <h4 class="font-black text-base text-slate-900">Sdr. Rian Hidayat</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700 border border-slate-300">
+                      Cadangan
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Jasa Cuci Sepeda Motor & Servis</p>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <p class="text-xl sm:text-2xl font-black text-slate-700 tracking-tight">0.682</p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 border border-slate-200 mt-0.5">
+                  Antrean
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-slate-400 h-2.5 rounded-full" style="width: 68.2%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+              <span class="font-mono text-slate-400 text-[11px]">NIK: ••••55 • Desil 3</span>
+              <button onclick="bukaDetailSkorWASPAS('Sdr. Rian Hidayat', '0.682', '0.690', '0.674', '4')" class="font-bold text-slate-600 hover:text-slate-800 transition flex items-center">
+                <span>Detail Skor</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legalitas Keputusan -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center space-x-2">
+            <i class="fa-regular fa-folder-closed text-blue-600 text-base"></i>
+            <h3 class="font-black text-sm text-slate-900">Legalitas Keputusan</h3>
+          </div>
+          <span class="text-xs font-bold text-slate-400">Dokumentasi Resmi</span>
+        </div>
+
+        <div class="space-y-3">
+          <button onclick="eksporRekomendasiWASPASPDF()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white font-black text-xs sm:text-sm shadow-xl shadow-blue-950/20 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-file-pdf text-base"></i>
+            <span>Ekspor Rekomendasi (PDF)</span>
+          </button>
+          <button onclick="simpanKeArsipDesa()" class="w-full py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-black text-xs sm:text-sm border border-slate-200 shadow-sm active:scale-[0.99] transition flex items-center justify-center space-x-2">
+            <i class="fa-regular fa-floppy-disk text-slate-600 text-base"></i>
+            <span>Simpan ke Arsip Desa</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL BUAT SURAT PENGANTAR BARU (INTERAKTIF & BERFUNGSI) ================= -->
+  <div id="modal-buat-surat" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-md hidden transition-all duration-300 no-print">
+    <div class="bg-white w-full max-w-xl rounded-t-[32px] sm:rounded-3xl shadow-2xl border border-white/60 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] animate-slideUp">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/70">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-file-signature"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-base text-slate-900 leading-tight">Buat Surat Pengantar Baru</h3>
+            <p class="text-[11px] text-slate-500 font-medium">Penerbitan Surat Resmi Terverifikasi Sistem Desa</p>
+          </div>
+        </div>
+        <button onclick="tutupModalBuatSurat()" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-sm transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="form-buat-surat" onsubmit="handleSimpanSuratBaru(event)" class="overflow-y-auto p-5 sm:p-6 space-y-4">
+        
+        <!-- Jenis Format Surat -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Format Surat Resmi</label>
+          <select id="input-surat-format" onchange="generateNomorSuratOtomatis()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+            <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+            <option value="Surat Keterangan Kelahiran">Surat Keterangan Kelahiran</option>
+            <option value="Surat Pengantar Umum">Surat Pengantar Umum</option>
+          </select>
+        </div>
+
+        <!-- Pemohon Warga (Pilih dari Warga Terdaftar / Input Baru) -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Pemohon Warga (Database Penduduk)</label>
+          <select id="input-surat-warga" onchange="autoFillDataPemohon()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            <option value="Bpk. Supardi|3204120803780001|Petani / Buruh Tani|RT 01 / RW 02 Dusun Krajan">Bpk. Supardi (NIK: 3204120803780001)</option>
+            <option value="Ibu Warsiti|3204124509820003|Pedagang Kecil Warung|RT 01 / RW 02 Dusun Krajan">Ibu Warsiti (NIK: 3204124509820003)</option>
+            <option value="Bpk. Joko Santoso|3204121406850002|Buruh Harian Lepas|RT 02 / RW 01 Dusun Margamulya">Bpk. Joko Santoso (NIK: 3204121406850002)</option>
+            <option value="Sdr. Rian Hidayat|3204122111950004|Bengkel Las & Motor|RT 03 / RW 02 Dusun Margamulya">Sdr. Rian Hidayat (NIK: 3204122111950004)</option>
+            <option value="Bpk. Mulyono|3204121599630002|Pensiunan|RT 02 / RW 03 Dusun Margamulya">Bpk. Mulyono (NIK: 3204121599630002)</option>
+            <option value="custom">-- Input Data Pemohon Manual / Warga Lain --</option>
+          </select>
+        </div>
+
+        <!-- Fields Nama & NIK (Bisa Diedit) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pemohon</label>
+            <input type="text" id="input-surat-nama" required value="Bpk. Supardi" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NIK Pemohon (16 Digit)</label>
+            <input type="text" id="input-surat-nik" required maxlength="16" value="3204120803780001" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+        </div>
+
+        <!-- 2 Col: Alamat & Pekerjaan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / RT RW</label>
+            <input type="text" id="input-surat-alamat" required value="RT 01 / RW 02 Dusun Krajan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pekerjaan</label>
+            <input type="text" id="input-surat-pekerjaan" required value="Petani / Buruh Tani" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+        </div>
+
+        <!-- Nomor Registrasi Surat & Kategori Urgensi -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Registrasi Surat</label>
+            <input type="text" id="input-surat-nomor" required value="470 / 115 / SKTM / XI / 2026" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-blue-900 focus:bg-white focus:outline-none transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Urgensi Antrean</label>
+            <select id="input-surat-urgensi" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              <option value="Prioritas Pendidikan|bg-amber-50 text-amber-800 border-amber-200">Prioritas Pendidikan</option>
+              <option value="Kesehatan Mendesak|bg-rose-50 text-rose-800 border-rose-200">Kesehatan Mendesak</option>
+              <option value="Izin Usaha Mikro|bg-teal-50 text-teal-800 border-teal-200">Izin Usaha Mikro</option>
+              <option value="Administrasi Biasa|bg-blue-50 text-blue-800 border-blue-200">Administrasi Biasa</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Keperluan Pokok -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-700">Keperluan Pokok Permohonan</label>
+            <span class="text-[10px] text-slate-400">Pilih rekomendasi cepat di bawah:</span>
+          </div>
+          <textarea id="input-surat-keperluan" rows="3" required placeholder="Contoh: Keringanan biaya perkuliahan semester ganjil atau pengajuan modal UMKM..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">Keringanan biaya pendidikan sekolah anak tingkat SMA</textarea>
+
+          <!-- Quick Suggestion Chips -->
+          <div class="flex flex-wrap gap-1.5 pt-1.5">
+            <button type="button" onclick="setKeperluanCepat('Keringanan biaya pendidikan beasiswa sekolah')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-semibold text-slate-700 transition">
+              + Beasiswa Sekolah
+            </button>
+            <button type="button" onclick="setKeperluanCepat('Rujukan pengobatan rawat inap RSUD')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-semibold text-slate-700 transition">
+              + Rujukan Rumah Sakit
+            </button>
+            <button type="button" onclick="setKeperluanCepat('Kelayakan pengajuan kredit usaha mikro perbankan')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-semibold text-slate-700 transition">
+              + Pengajuan Kredit UMKM
+            </button>
+            <button type="button" onclick="setKeperluanCepat('Keterangan bertempat tinggal tetap di Desa Sukamaju')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-semibold text-slate-700 transition">
+              + Domisili Warga Tetap
+            </button>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+          <button type="button" onclick="tutupModalBuatSurat()" class="px-5 py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white font-extrabold text-xs shadow-md shadow-blue-950/20 active:scale-95 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-file-circle-check"></i>
+            <span>Terbitkan Surat & Masukkan Antrean</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DETAIL SKOR WASPAS ================= -->
+  <div id="modal-detail-waspas" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md hidden transition-all duration-300 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-white/60 space-y-4 animate-slideUp">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h4 class="font-black text-base text-slate-900">Rincian Komputasi WASPAS</h4>
+        <button onclick="tutupDetailSkorWASPAS()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <span class="text-slate-400 block text-[10px] font-bold">Alternatif Warga:</span>
+          <p id="m-waspas-nama" class="font-extrabold text-sm text-slate-900">-</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Nilai Model Aditif (WSM - Q1):</span>
+            <span id="m-waspas-wsm" class="font-mono font-bold text-slate-800">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Nilai Model Multiplikatif (WPM - Q2):</span>
+            <span id="m-waspas-wpm" class="font-mono font-bold text-slate-800">-</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-slate-200">
+            <span class="font-bold text-slate-700">Skor Preferensi Gabungan (Qi):</span>
+            <span id="m-waspas-qi" class="font-mono font-black text-emerald-700 text-sm">-</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 italic leading-relaxed">
+          *Dihitung dengan rumus: \(Q_i = 0.5 \times WSM + 0.5 \times WPM\) sesuai parameter standar skripsi desa.
+        </p>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="tutupDetailSkorWASPAS()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PILIHAN EKSPOR PDF WASPAS ================= -->
+  <div id="modal-ekspor-waspas" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md hidden transition-all duration-300 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-white/60 space-y-5 animate-slideUp">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-base">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+          <div>
+            <h4 class="font-black text-base text-slate-900 leading-tight">Ekspor Rekomendasi (PDF)</h4>
+            <p class="text-[11px] text-slate-500">Pilih cakupan data laporan WASPAS yang akan dicetak</p>
+          </div>
+        </div>
+        <button type="button" onclick="tutupModalEksporWASPAS()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="flex items-start space-x-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 cursor-pointer transition">
+          <input type="radio" name="mode-ekspor-waspas" value="semua" checked onchange="togglePilihanWargaWASPAS()" class="mt-1 text-blue-600 focus:ring-blue-500">
+          <div class="text-xs">
+            <p class="font-extrabold text-slate-900">1. Cetak Seluruh Warga</p>
+            <p class="text-slate-500 mt-0.5 leading-relaxed">Mencetak seluruh daftar peringkat rekomendasi WASPAS beserta skor WSM, WPM, Q<sub>i</sub>, dan status prioritas.</p>
+          </div>
+        </label>
+
+        <label class="flex items-start space-x-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 cursor-pointer transition">
+          <input type="radio" name="mode-ekspor-waspas" value="satu" onchange="togglePilihanWargaWASPAS()" class="mt-1 text-blue-600 focus:ring-blue-500">
+          <div class="text-xs">
+            <p class="font-extrabold text-slate-900">2. Cetak Satu Warga</p>
+            <p class="text-slate-500 mt-0.5 leading-relaxed">Memilih satu nama warga tertentu untuk mencetak rincian hasil rekomendasi WASPAS secara khusus.</p>
+          </div>
+        </label>
+
+        <div id="wrap-pilih-warga-waspas" class="hidden pt-1 space-y-1.5 animate-fadeIn">
+          <label for="select-warga-waspas-pdf" class="block text-xs font-bold text-slate-700">Pilih Nama Warga:</label>
+          <select id="select-warga-waspas-pdf" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-end space-x-2.5">
+        <button type="button" onclick="tutupModalEksporWASPAS()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button type="button" onclick="prosesEksporWASPASPDF()" class="flex-1 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-extrabold text-xs shadow-md flex items-center justify-center space-x-1.5 transition">
+          <i class="fa-solid fa-print"></i>
+          <span>Cetak PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL TAMBAH WARGA ================= -->
+  <div id="modal-tambah-warga" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md hidden transition-all duration-300 no-print">
+    <div class="bg-white w-full max-w-xl rounded-t-[32px] sm:rounded-3xl shadow-2xl border border-white/60 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh]">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/70">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+          <div>
+            <h3 id="modal-warga-title" class="font-black text-base text-slate-900 leading-tight">Tambah Warga & Penilaian WASPAS</h3>
+            <p id="modal-warga-subtitle" class="text-[11px] text-slate-500 font-medium">Input Data Induk & Multi-Kriteria SPK Bantuan UMKM Desa</p>
+          </div>
+        </div>
+        <button onclick="tutupModalTambahWarga()" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-sm transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-tambah-warga" onsubmit="handleSimpanWargaLengkap(event)" class="overflow-y-auto p-5 sm:p-6 space-y-6">
+        <!-- Hidden input for tracking edit mode -->
+        <input type="hidden" id="edit-mode-nik" value="">
+
+        <div class="space-y-3.5">
+          <div class="flex items-center space-x-2 text-slate-900 pb-1.5 border-b border-slate-100">
+            <i class="fa-regular fa-address-card text-blue-600 text-sm"></i>
+            <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-800">1. Data Identitas Kependudukan</h4>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Induk Kependudukan (NIK)</label>
+            <input type="text" id="input-nik" required maxlength="16" placeholder="3204121908900007" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-mono tracking-wide focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Kartu Keluarga (No. KK)</label>
+            <input type="text" id="input-nokk" required maxlength="16" placeholder="3204121908000045" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-mono tracking-wide focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Warga</label>
+            <input type="text" id="input-nama" required placeholder="Siti Aminah, S.Pd." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah Domisili</label>
+              <select id="select-domisili" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                <option value="RT 02 / RW 02 - Dusun Krajan">RT 02 / RW 02 - Dusun Krajan</option>
+                <option value="RT 01 / RW 02 - Dusun Krajan">RT 01 / RW 02 - Dusun Krajan</option>
+                <option value="RT 03 / RW 01 - Dusun Margamulya">RT 03 / RW 01 - Dusun Margamulya</option>
+                <option value="RT 01 / RW 03 - Dusun Mekarsari">RT 01 / RW 03 - Dusun Mekarsari</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pekerjaan / Usaha</label>
+              <input type="text" id="input-pekerjaan" required placeholder="Pengrajin Anyaman" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+              </span>
+              <input type="tel" id="input-warga-whatsapp" placeholder="Contoh: 6281234567890" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">Nomor ini tersimpan di LocalStorage untuk integrasi pengiriman WhatsApp.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3.5 pt-2">
+          <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
+            <div class="flex items-center space-x-2 text-slate-900">
+              <i class="fa-solid fa-chart-column text-blue-600 text-sm"></i>
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-800">2. Penilaian Kriteria WASPAS</h4>
+            </div>
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              SPK Bobot Adaptif
+            </span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">C1: Rata-rata Pendapatan Keluarga</label>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">COST (25%)</span>
+            </div>
+            <select id="kriteria-c1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              <option value="5">&lt; Rp 1.000.000 / bln (Sangat Layak - Skor 5)</option>
+              <option value="4">Rp 1.000.000 - Rp 2.000.000 / bln (Layak - Skor 4)</option>
+              <option value="3">Rp 2.000.000 - Rp 3.000.000 / bln (Cukup - Skor 3)</option>
+              <option value="2">&gt; Rp 3.000.000 / bln (Mampu - Skor 2)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">C2: Jumlah Tanggungan Jiwa/Keluarga</label>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">BENEFIT (25%)</span>
+            </div>
+            <select id="kriteria-c2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              <option value="4">3 - 4 Orang Tanggungan (Skor 4)</option>
+              <option value="5">&gt; 4 Orang Tanggungan (Sangat Tinggi - Skor 5)</option>
+              <option value="3">1 - 2 Orang Tanggungan (Skor 3)</option>
+              <option value="1">Tidak Ada Tanggungan (Skor 1)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">C3: Kondisi Fisik Rumah / Tempat Usaha</label>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">BENEFIT (25%)</span>
+            </div>
+            <select id="kriteria-c3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              <option value="5">Lantai Tanah / Dinding Bambu - Non-Permanen (Skor 5)</option>
+              <option value="4">Semi Permanen / Dinding Papan Kayu (Skor 4)</option>
+              <option value="3">Permanen Sederhana (Skor 3)</option>
+              <option value="1">Permanen Layak / Bagus (Skor 1)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">C4: Potensi Usaha & Kesiapan Mandiri</label>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">BENEFIT (25%)</span>
+            </div>
+            <select id="kriteria-c4" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              <option value="5">Sangat Berpotensi Berkembang Cepat (Skor 5)</option>
+              <option value="4">Usaha Sedang Berjalan & Butuh Tambahan Modal (Skor 4)</option>
+              <option value="3">Rintisan Usaha Baru Mikro (Skor 3)</option>
+              <option value="2">Belum Memiliki Rencana Usaha Jelas (Skor 2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+          <button type="button" onclick="tutupModalTambahWarga()" class="px-5 py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-extrabold text-xs shadow-md shadow-blue-950/20 active:scale-95 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span id="btn-submit-warga-text">Simpan Data & Masukkan ke SPK WASPAS</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PRINT AREA RESMI (HANYA MUNCUL SAAT CETAK PDF / PRINT) ================= -->
+  <div id="print-area" class="hidden">
+    <!-- Kop Resmi Pemerintah Desa -->
+    <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 20px;">
+      <h3 style="margin: 0; font-size: 13pt; font-weight: bold; text-transform: uppercase;">PEMERINTAH KABUPATEN BOGOR</h3>
+      <h3 style="margin: 0; font-size: 13pt; font-weight: bold; text-transform: uppercase;">KECAMATAN MEKARSARI</h3>
+      <h2 style="margin: 3px 0; font-size: 17pt; font-weight: bold; text-transform: uppercase;">KANTOR KEPALA DESA SUKAMAJU</h2>
+      <p style="margin: 3px 0 0 0; font-size: 10pt; font-style: italic;">Jl. Balai Desa No. 01 Sukamaju Kode Pos 16810 Surel: desasukamaju@bogorkab.go.id</p>
+    </div>
+
+    <!-- Judul & Nomor Surat Dinamis -->
+    <div style="text-align: center; margin-bottom: 25px;">
+      <h3 id="p-judul-surat" style="margin: 0; font-size: 13pt; font-weight: bold; text-decoration: underline; text-transform: uppercase;">SURAT KETERANGAN TIDAK MAMPU (SKTM)</h3>
+      <p style="margin: 3px 0 0 0; font-size: 11pt;">Nomor: <span id="p-nomor-surat">470 / 115 / SKTM / XI / 2026</span></p>
+    </div>
+
+    <!-- Isi Surat -->
+    <p style="text-align: justify; text-indent: 30px; margin-bottom: 15px;">
+      Yang bertanda tangan di bawah ini, Kepala Desa Sukamaju, Kecamatan Mekarsari, Kabupaten Bogor, menerangkan dengan sebenarnya bahwa:
+    </p>
+
+    <table style="width: 100%; margin-left: 20px; margin-bottom: 20px; font-size: 11pt;">
+      <tr><td style="width: 220px; padding: 4px 0;">Nama Lengkap</td><td style="width: 20px;">:</td><td id="p-nama" style="font-weight: bold;">-</td></tr>
+      <tr><td style="padding: 4px 0;">Nomor Induk Kependudukan (NIK)</td><td>:</td><td id="p-nik" style="font-family: monospace;">-</td></tr>
+      <tr><td style="padding: 4px 0;">Pekerjaan / Usaha</td><td>:</td><td id="p-pekerjaan">-</td></tr>
+      <tr><td style="padding: 4px 0; vertical-align: top;">Alamat Domisili</td><td style="vertical-align: top;">:</td><td id="p-alamat">-</td></tr>
+    </table>
+
+    <p style="text-align: justify; text-indent: 30px; margin-bottom: 15px;">
+      Berdasarkan pencatatan Sistem Informasi Administrasi Kependudukan (SIAK) Desa Sukamaju, nama tersebut di atas adalah benar-benar warga penduduk tetap kami yang berkelakuan baik dan memenuhi kriteria administrasi desa.
+    </p>
+    <p style="text-align: justify; text-indent: 30px; margin-bottom: 25px;">
+      Surat keterangan ini diterbitkan secara sah atas permohonan yang bersangkutan guna keperluan: <br>
+      <span id="p-keperluan" style="font-weight: bold; font-style: italic;">-</span>.
+    </p>
+    <p style="text-align: justify; text-indent: 30px; margin-bottom: 35px;">
+      Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya oleh pihak yang berkepentingan.
+    </p>
+
+    <!-- Tanda Tangan & QR TTE -->
+    <table style="width: 100%; font-size: 11pt;">
+      <tr>
+        <td style="width: 50%; text-align: center; vertical-align: top;">
+          <p style="margin-bottom: 5px; font-size: 9pt;">Verifikasi TTE Digital BSrE:</p>
+          <div style="display: inline-block; padding: 6px; border: 1px solid #000; font-family: monospace; font-size: 9pt;">
+            [ QR Code TTE Sah ]<br>
+            KADES SUKAMAJU
+          </div>
+          <p style="margin-top: 5px; font-size: 8pt; color: #444;">Dokumen sah bertanda tangan elektronik</p>
+        </td>
+        <td style="width: 50%; text-align: center; vertical-align: top;">
+          <p style="margin: 0 0 5px 0;">Sukamaju, <span id="p-tgl-surat">09 November 2026</span></p>
+          <p style="margin: 0 0 65px 0; font-weight: bold;">Kepala Desa Sukamaju</p>
+          <p style="margin: 0; font-weight: bold; text-decoration: underline;">H. AHMAD SUPRIYANTO, S.Sos</p>
+          <p style="margin: 0; font-size: 10pt;">NIP. 197003151996031002</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ================= PRINT AREA LAPORAN REKOMENDASI WASPAS (A4) ================= -->
+  <div id="print-area-waspas" class="hidden">
+    <!-- Kop Resmi Pemerintah Desa -->
+    <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 18px;">
+      <h3 style="margin: 0; font-size: 13pt; font-weight: bold; text-transform: uppercase;">PEMERINTAH KABUPATEN BOGOR</h3>
+      <h3 style="margin: 0; font-size: 13pt; font-weight: bold; text-transform: uppercase;">KECAMATAN MEKARSARI</h3>
+      <h2 style="margin: 3px 0; font-size: 17pt; font-weight: bold; text-transform: uppercase;">KANTOR KEPALA DESA SUKAMAJU</h2>
+      <p style="margin: 3px 0 0 0; font-size: 10pt; font-style: italic;">Jl. Balai Desa No. 01 Sukamaju Kode Pos 16810 Surel: desasukamaju@bogorkab.go.id</p>
+    </div>
+
+    <!-- Judul Dokumen -->
+    <div style="text-align: center; margin-bottom: 18px;">
+      <h3 id="print-waspas-judul" style="margin: 0; font-size: 13pt; font-weight: bold; text-decoration: underline; text-transform: uppercase;">BERITA ACARA REKOMENDASI PENERIMA BANTUAN MODAL UMKM DESA</h3>
+      <p style="margin: 4px 0 0 0; font-size: 10.5pt;">Sistem Pendukung Keputusan Metode WASPAS (&lambda; = 0.5) &bull; Program SPK Rekomendasi 2026</p>
+    </div>
+
+    <p id="print-waspas-intro" style="text-align: justify; margin-bottom: 12px;">
+      Berdasarkan hasil evaluasi multi-kriteria menggunakan metode <em>Weighted Aggregated Sum Product Assessment</em> (WASPAS) dengan bobot kriteria yang ditetapkan (Pendapatan [Cost]: 30%, Tanggungan [Benefit]: 25%, Kelayakan Tempat: 25%, Potensi Usaha: 20%), berikut adalah daftar peringkat rekomendasi calon penerima bantuan stimulan modal UMKM Desa Sukamaju:
+    </p>
+
+    <!-- Tabel Hasil Perangkingan WASPAS (Seluruh Warga) -->
+    <table id="print-waspas-table" class="waspas-print-table">
+      <thead>
+        <tr>
+          <th style="width: 45px;">No.</th>
+          <th>Nama Warga &amp; Jenis Usaha</th>
+          <th style="width: 130px;">Identitas / Desil</th>
+          <th style="width: 60px;">WSM</th>
+          <th style="width: 60px;">WPM</th>
+          <th style="width: 65px;">Skor Q<sub>i</sub></th>
+          <th style="width: 90px;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="print-waspas-tbody"></tbody>
+    </table>
+
+    <!-- Detail Hasil Perangkingan WASPAS (Satu Warga Terpilih) -->
+    <div id="print-waspas-single-detail" class="hidden">
+      <table class="waspas-print-table">
+        <tbody>
+          <tr>
+            <th style="width: 220px; text-align: left;">Peringkat Rekomendasi</th>
+            <td id="print-single-rank" style="font-weight: bold;">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Nama Lengkap Warga</th>
+            <td id="print-single-nama" style="font-weight: bold;">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Identitas</th>
+            <td id="print-single-identitas" style="font-family: monospace;">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Kategori Desil</th>
+            <td id="print-single-desil">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Jenis Usaha</th>
+            <td id="print-single-usaha">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Nilai Model Aditif (WSM)</th>
+            <td id="print-single-wsm" style="font-family: monospace;">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Nilai Model Multiplikatif (WPM)</th>
+            <td id="print-single-wpm" style="font-family: monospace;">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Skor Preferensi Gabungan (Q<sub>i</sub>)</th>
+            <td id="print-single-qi" style="font-family: monospace; font-weight: bold;">-</td>
+          </tr>
+          <tr>
+            <th style="text-align: left;">Status Prioritas</th>
+            <td id="print-single-status" style="font-weight: bold;">-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="font-size: 9.5pt; font-style: italic; margin-bottom: 24px;">
+      Catatan: Nilai indeks preferensi gabungan dihitung berdasarkan formulasi Q<sub>i</sub> = 0.5 &times; WSM + 0.5 &times; WPM sesuai data evaluasi yang tercatat pada sistem.
+    </p>
+
+    <!-- Tanda Tangan Resmi -->
+    <table style="width: 100%; font-size: 11pt;">
+      <tr>
+        <td style="width: 55%;"></td>
+        <td style="width: 45%; text-align: center; vertical-align: top;">
+          <p style="margin: 0 0 4px 0;">Sukamaju, <span id="print-waspas-tanggal">-</span></p>
+          <p style="margin: 0 0 60px 0; font-weight: bold;">Kepala Desa Sukamaju</p>
+          <p style="margin: 0; font-weight: bold; text-decoration: underline;">H. AHMAD SUPRIYANTO, S.Sos</p>
+          <p style="margin: 0; font-size: 10pt;">NIP. 197003151996031002</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast-notif" class="fixed top-6 right-6 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="glass-card rounded-2xl px-5 py-3.5 border border-white/80 shadow-xl flex items-center space-x-3 text-xs font-bold text-slate-900">
+      <div id="toast-icon" class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <p id="toast-title" class="font-black text-slate-900">Berhasil Disimpan</p>
+        <p id="toast-desc" class="text-[11px] font-normal text-slate-500">Data berhasil diproses sistem.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interaction Logic -->
+  <script>
+    let totalWargaCount = 2845;
+    let totalSuratCount = 128;
+    let totalAntreanCount = 3;
+
+    function handleNavAction(tab) {
+      const topbarTitle = document.getElementById('topbar-title');
+      const screenBeranda = document.getElementById('screen-beranda');
+      const screenKependudukan = document.getElementById('screen-kependudukan');
+      const screenSurat = document.getElementById('screen-surat');
+      const screenWaspas = document.getElementById('screen-waspas');
+
+      const tabs = ['beranda', 'kependudukan', 'surat', 'waspas'];
+      
+      tabs.forEach(t => {
+        const topBtn = document.getElementById(`top-tab-${t}`);
+        if (topBtn) {
+          topBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center justify-center space-x-1.5 transition-all duration-200";
+          const icon = topBtn.querySelector('i');
+          if (icon) icon.className = icon.className.replace('text-blue-600', 'text-slate-400');
+        }
+      });
+
+      const activeTopBtn = document.getElementById(`top-tab-${tab}`);
+      if (activeTopBtn) {
+        activeTopBtn.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-blue-800 bg-white shadow-sm flex items-center justify-center space-x-1.5 transition-all duration-200";
+        const icon = activeTopBtn.querySelector('i');
+        if (icon) icon.className = icon.className.replace('text-slate-400', 'text-blue-600');
+      }
+
+      screenBeranda.classList.add('hidden');
+      screenKependudukan.classList.add('hidden');
+      screenSurat.classList.add('hidden');
+      screenWaspas.classList.add('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tab === 'beranda') {
+        screenBeranda.classList.remove('hidden');
+      } else if (tab === 'kependudukan') {
+        screenKependudukan.classList.remove('hidden');
+      } else if (tab === 'surat') {
+        screenSurat.classList.remove('hidden');
+      } else if (tab === 'waspas') {
+        screenWaspas.classList.remove('hidden');
+      }
+    }
+
+    // ================= SISTEM MANAJEMEN WARGA (LOCALSTORAGE) =================
+    const STORAGE_KEY_WARGA = 'data_warga_desa';
+
+    const DEFAULT_WARGA = [
+      {
+        nama: "Bpk. Supardi",
+        nik: "3204120803780001",
+        nokk: "3204121908000045",
+        domisili: "RT 01 / RW 02, Dusun Krajan",
+        wilayah: "krajan",
+        pekerjaan: "Petani / Buruh Tani",
+        whatsapp: "6281234567890",
+        bansos: "prasejahtera",
+        peran: "Kepala Keluarga",
+        badgePeranClass: "bg-blue-50 text-blue-700 border-blue-200",
+        badgeBansosClass: "bg-amber-50 text-amber-700 border-amber-200",
+        labelBansos: "Prasejahtera",
+        foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80"
+      },
+      {
+        nama: "Ibu Warsiti",
+        nik: "3204124509820003",
+        nokk: "3204121908000045",
+        domisili: "RT 01 / RW 02, Dusun Krajan",
+        wilayah: "krajan",
+        pekerjaan: "Pedagang Kecil Warung",
+        whatsapp: "6281298765432",
+        bansos: "bantuan usaha",
+        peran: "Istri",
+        badgePeranClass: "bg-purple-50 text-purple-700 border-purple-200",
+        badgeBansosClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        labelBansos: "Bantuan Usaha",
+        foto: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80"
+      },
+      {
+        nama: "Bpk. Joko Santoso",
+        nik: "3204121406850002",
+        nokk: "3204120302110088",
+        domisili: "RT 02 / RW 01, Dusun Margamulya",
+        wilayah: "margamulya",
+        pekerjaan: "Buruh Harian Lepas",
+        whatsapp: "6281355558888",
+        bansos: "desil 2",
+        peran: "Kepala Keluarga",
+        badgePeranClass: "bg-blue-50 text-blue-700 border-blue-200",
+        badgeBansosClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        labelBansos: "Desil 2",
+        foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80"
+      },
+      {
+        nama: "Sdr. Rian Hidayat",
+        nik: "3204122111950004",
+        nokk: "3204120302110099",
+        domisili: "RT 03 / RW 02, Dusun Margamulya",
+        wilayah: "margamulya",
+        pekerjaan: "Bengkel Las & Motor",
+        whatsapp: "6281223344556",
+        bansos: "mandiri",
+        peran: "Pemuda",
+        badgePeranClass: "bg-teal-50 text-teal-700 border-teal-200",
+        badgeBansosClass: "bg-cyan-50 text-cyan-700 border-cyan-200",
+        labelBansos: "Mandiri",
+        foto: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&auto=format&fit=crop&q=80"
+      },
+      {
+        nama: "Bpk. Mulyono",
+        nik: "3204121599630002",
+        nokk: "3204120302110155",
+        domisili: "RT 02 / RW 03, Dusun Margamulya",
+        wilayah: "margamulya",
+        pekerjaan: "Pensiunan",
+        whatsapp: "6281234567890",
+        bansos: "prasejahtera",
+        peran: "Lansia",
+        badgePeranClass: "bg-rose-50 text-rose-700 border-rose-200",
+        badgeBansosClass: "bg-amber-50 text-amber-700 border-amber-200",
+        labelBansos: "Prasejahtera",
+        foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80"
+      }
+    ];
+
+    function getDaftarWarga() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_WARGA);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Gagal membaca LocalStorage warga:', e);
+      }
+      localStorage.setItem(STORAGE_KEY_WARGA, JSON.stringify(DEFAULT_WARGA));
+      return [...DEFAULT_WARGA];
+    }
+
+    function simpanDaftarWarga(data) {
+      localStorage.setItem(STORAGE_KEY_WARGA, JSON.stringify(data));
+    }
+
+    // Fungsi utilitas validasi & normalisasi: jika diawali '0', ubah menjadi '62'
+    function normalisasiNomorWA(nomor) {
+      if (!nomor) return '';
+      let clean = nomor.toString().replace(/[^0-9]/g, '');
+      if (clean.startsWith('0')) {
+        clean = '62' + clean.slice(1);
+      }
+      return clean;
+    }
+
+    // Render kartu warga secara dinamis dari LocalStorage
+    function renderDaftarWarga() {
+      const container = document.getElementById('warga-card-container');
+      if (!container) return;
+
+      const wargaList = getDaftarWarga();
+      totalWargaCount = wargaList.length;
+
+      const statTotalEl = document.getElementById('stat-total-warga');
+      if (statTotalEl) statTotalEl.innerText = totalWargaCount.toLocaleString('id-ID');
+
+      container.innerHTML = wargaList.map(w => {
+        const phoneFormatted = normalisasiNomorWA(w.whatsapp);
+        const avatarHtml = w.foto 
+          ? `<img src="${w.foto}" alt="${w.nama}" class="w-full h-full object-cover">`
+          : `<div class="w-full h-full bg-blue-100 text-blue-800 flex items-center justify-center font-black text-sm">${w.nama.substring(0, 2).toUpperCase()}</div>`;
+
+        return `
+          <div class="citizen-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3.5 transition hover:shadow-md" 
+               data-nama="${(w.nama || '').toLowerCase()}" 
+               data-nik="${w.nik}" 
+               data-wilayah="${(w.wilayah || 'krajan').toLowerCase()}" 
+               data-bansos="${(w.bansos || 'mandiri').toLowerCase()}"
+               data-phone="${phoneFormatted}">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 ring-2 ring-blue-500/20">
+                  ${avatarHtml}
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-base text-slate-900 leading-tight">${w.nama}</h4>
+                  <p class="text-xs font-mono text-slate-400 tracking-wide mt-0.5">NIK: ${w.nik}</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end space-y-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${w.badgePeranClass || 'bg-blue-50 text-blue-700 border border-blue-200'}">${w.peran || 'Warga'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${w.badgeBansosClass || 'bg-amber-50 text-amber-700 border border-amber-200'}">${w.labelBansos || 'Bansos'}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-600 border-t border-slate-100">
+              <div>
+                <span class="text-slate-400 block text-[10px] font-bold">Profesi</span>
+                <span class="font-bold text-slate-800">${w.pekerjaan || '-'}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px] font-bold">Domisili</span>
+                <span class="font-bold text-slate-800">${w.domisili || '-'}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+              <div class="flex items-center space-x-2">
+                <span class="text-[11px] font-mono text-slate-400">No. KK: ${w.nokk || '-'}</span>
+                ${phoneFormatted ? `
+                  <span class="inline-flex items-center space-x-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                    <span>${phoneFormatted}</span>
+                  </span>
+                ` : `
+                  <span class="text-[10px] text-slate-400 italic">No WA belum diisi</span>
+                `}
+              </div>
+              <div class="flex items-center space-x-2">
+                <button type="button" onclick="bukaModalEditWarga('${w.nik}')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">Edit</button>
+                <button type="button" onclick="bukaDetailWarga('${w.nik}')" class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl transition">Detail</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Sinkronkan dropdown pemohon surat
+      updateDropdownPemohonSurat(wargaList);
+
+      // Jalankan filter
+      filterWargaList();
+    }
+
+    function updateDropdownPemohonSurat(wargaList) {
+      const selectWarga = document.getElementById('input-surat-warga');
+      if (!selectWarga) return;
+
+      const currentVal = selectWarga.value;
+      selectWarga.innerHTML = `
+        ${wargaList.map(w => {
+          const ph = normalisasiNomorWA(w.whatsapp);
+          return `<option value="${w.nama}|${w.nik}|${w.pekerjaan}|${w.domisili}|${ph}">${w.nama} (NIK: ${w.nik}${ph ? ' • WA: ' + ph : ''})</option>`;
+        }).join('')}
+        <option value="custom">-- Input Data Pemohon Manual / Warga Lain --</option>
+      `;
+      if (currentVal && selectWarga.querySelector(`option[value="${currentVal}"]`)) {
+        selectWarga.value = currentVal;
+      }
+    }
+
+    // Modal Handlers: Tambah Warga
+    function bukaModalTambahWarga() {
+      const form = document.getElementById('form-tambah-warga');
+      if (form) form.reset();
+
+      const editInput = document.getElementById('edit-mode-nik');
+      if (editInput) editInput.value = '';
+
+      const nikInput = document.getElementById('input-nik');
+      if (nikInput) {
+        nikInput.removeAttribute('readonly');
+        nikInput.classList.remove('bg-slate-100', 'cursor-not-allowed');
+      }
+
+      const title = document.getElementById('modal-warga-title');
+      if (title) title.innerText = "Tambah Warga & Penilaian WASPAS";
+
+      const subtitle = document.getElementById('modal-warga-subtitle');
+      if (subtitle) subtitle.innerText = "Input Data Induk & Multi-Kriteria SPK Bantuan UMKM Desa";
+
+      const btnText = document.getElementById('btn-submit-warga-text');
+      if (btnText) btnText.innerText = "Simpan Data & Masukkan ke SPK WASPAS";
+
+      document.getElementById('modal-tambah-warga').classList.remove('hidden');
+    }
+
+    function tutupModalTambahWarga() {
+      document.getElementById('modal-tambah-warga').classList.add('hidden');
+      const form = document.getElementById('form-tambah-warga');
+      if (form) form.reset();
+      const editInput = document.getElementById('edit-mode-nik');
+      if (editInput) editInput.value = '';
+    }
+
+    // Modal Handlers: Edit Warga (Bisa ubah Nomor WhatsApp dan data lainnya, tersimpan ke LocalStorage)
+    function bukaModalEditWarga(nikOrNama) {
+      const wargaList = getDaftarWarga();
+      const citizen = wargaList.find(w => w.nik === nikOrNama || w.nama.toLowerCase() === (nikOrNama || '').toLowerCase());
+
+      if (!citizen) {
+        showToastNotification("Data Tidak Ditemukan", "Warga tidak ditemukan di database LocalStorage.");
+        return;
+      }
+
+      document.getElementById('edit-mode-nik').value = citizen.nik;
+      document.getElementById('input-nama').value = citizen.nama || '';
+
+      const nikInput = document.getElementById('input-nik');
+      nikInput.value = citizen.nik || '';
+      nikInput.setAttribute('readonly', 'true');
+      nikInput.classList.add('bg-slate-100', 'cursor-not-allowed');
+
+      document.getElementById('input-nokk').value = citizen.nokk || '';
+      document.getElementById('input-pekerjaan').value = citizen.pekerjaan || '';
+
+      const waInput = document.getElementById('input-warga-whatsapp');
+      if (waInput) waInput.value = citizen.whatsapp || '';
+
+      const domSelect = document.getElementById('select-domisili');
+      if (domSelect) {
+        let matched = false;
+        for (let opt of domSelect.options) {
+          if (opt.value.toLowerCase().includes((citizen.domisili || '').toLowerCase()) || 
+              (citizen.domisili || '').toLowerCase().includes(opt.value.toLowerCase())) {
+            domSelect.value = opt.value;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched && citizen.domisili) {
+          const customOpt = document.createElement('option');
+          customOpt.value = citizen.domisili;
+          customOpt.innerText = citizen.domisili;
+          domSelect.prepend(customOpt);
+          domSelect.value = citizen.domisili;
+        }
+      }
+
+      const title = document.getElementById('modal-warga-title');
+      if (title) title.innerText = "Edit Data Warga & Kontak";
+
+      const subtitle = document.getElementById('modal-warga-subtitle');
+      if (subtitle) subtitle.innerText = "Perbarui Nomor WhatsApp dan data kependudukan (Tersimpan di LocalStorage)";
+
+      const btnText = document.getElementById('btn-submit-warga-text');
+      if (btnText) btnText.innerText = "Simpan Perubahan ke LocalStorage";
+
+      document.getElementById('modal-tambah-warga').classList.remove('hidden');
+    }
+
+    function bukaDetailWarga(nik) {
+      const wargaList = getDaftarWarga();
+      const citizen = wargaList.find(w => w.nik === nik);
+      if (citizen) {
+        const ph = normalisasiNomorWA(citizen.whatsapp) || 'Belum diisi';
+        showToastNotification(`Data Warga: ${citizen.nama}`, `NIK: ${citizen.nik} • WA: ${ph} • ${citizen.domisili}`);
+      }
+    }
+
+    // Submit Handler: Simpan data warga baru atau update data lama ke LocalStorage
+    function handleSimpanWargaLengkap(event) {
+      event.preventDefault();
+      const nama = document.getElementById('input-nama').value.trim();
+      const nik = document.getElementById('input-nik').value.trim();
+      const nokk = document.getElementById('input-nokk').value.trim();
+      const domisili = document.getElementById('select-domisili').value;
+      const pekerjaan = document.getElementById('input-pekerjaan').value.trim();
+      const waRaw = document.getElementById('input-warga-whatsapp') ? document.getElementById('input-warga-whatsapp').value.trim() : '';
+
+      // Validasi & normalisasi: jika dimulai dengan '0', ubah menjadi '62'
+      const whatsapp = normalisasiNomorWA(waRaw);
+
+      let wilayah = 'krajan';
+      const dLower = domisili.toLowerCase();
+      if (dLower.includes('margamulya')) wilayah = 'margamulya';
+      else if (dLower.includes('sukaresmi')) wilayah = 'sukaresmi';
+      else if (dLower.includes('pasirjaya')) wilayah = 'pasirjaya';
+      else if (dLower.includes('mekarsari')) wilayah = 'mekarsari';
+
+      let wargaList = getDaftarWarga();
+      const editModeNik = document.getElementById('edit-mode-nik').value;
+
+      if (editModeNik) {
+        // MODE EDIT: Ubah data warga di LocalStorage
+        const idx = wargaList.findIndex(w => w.nik === editModeNik);
+        if (idx !== -1) {
+          wargaList[idx].nama = nama;
+          wargaList[idx].nokk = nokk;
+          wargaList[idx].domisili = domisili;
+          wargaList[idx].wilayah = wilayah;
+          wargaList[idx].pekerjaan = pekerjaan;
+          wargaList[idx].whatsapp = whatsapp;
+          simpanDaftarWarga(wargaList);
+          showToastNotification("Perubahan Disimpan", `Data dan Nomor WhatsApp ${nama} (${whatsapp || 'Tanpa WA'}) berhasil diperbarui di LocalStorage.`);
+        }
+      } else {
+        // MODE TAMBAH BARU: Cek jika NIK sudah ada
+        const existingIdx = wargaList.findIndex(w => w.nik === nik);
+        if (existingIdx !== -1) {
+          wargaList[existingIdx].nama = nama;
+          wargaList[existingIdx].nokk = nokk;
+          wargaList[existingIdx].domisili = domisili;
+          wargaList[existingIdx].wilayah = wilayah;
+          wargaList[existingIdx].pekerjaan = pekerjaan;
+          wargaList[existingIdx].whatsapp = whatsapp;
+          simpanDaftarWarga(wargaList);
+          showToastNotification("Data Warga Diperbarui", `Data NIK ${nik} telah diperbarui dengan nomor WA ${whatsapp || '-'}.`);
+        } else {
+          const newCitizen = {
+            nama: nama,
+            nik: nik,
+            nokk: nokk,
+            domisili: domisili,
+            wilayah: wilayah,
+            pekerjaan: pekerjaan,
+            whatsapp: whatsapp,
+            bansos: 'bantuan usaha',
+            peran: 'Warga Terdaftar',
+            badgePeranClass: 'bg-purple-50 text-purple-700 border border-purple-200',
+            badgeBansosClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+            labelBansos: 'Terdaftar WASPAS',
+            foto: null
+          };
+          wargaList.unshift(newCitizen);
+          simpanDaftarWarga(wargaList);
+          showToastNotification("Data Berhasil Disimpan", `${nama} berhasil disimpan ke LocalStorage dengan nomor WA ${whatsapp || '-'}.`);
+        }
+      }
+
+      // Re-render UI kartu warga secara dinamis
+      renderDaftarWarga();
+
+      // Tutup dan reset form
+      tutupModalTambahWarga();
+      handleNavAction('kependudukan');
+    }
+
+    // Modal Handlers: BUAT SURAT PENGANTAR BARU (Fungsional Penuh)
+    function bukaModalBuatSuratBaru() {
+      generateNomorSuratOtomatis();
+      document.getElementById('modal-buat-surat').classList.remove('hidden');
+    }
+
+    function tutupModalBuatSurat() {
+      document.getElementById('modal-buat-surat').classList.add('hidden');
+    }
+
+    function generateNomorSuratOtomatis() {
+      const format = document.getElementById('input-surat-format').value;
+      let kode = "SKTM";
+      if (format.includes("Domisili")) kode = "SKD";
+      else if (format.includes("Usaha")) kode = "SKU";
+      else if (format.includes("Kelahiran")) kode = "SKL";
+      else if (format.includes("Umum")) kode = "SPU";
+
+      const randNum = Math.floor(115 + totalSuratCount - 128);
+      document.getElementById('input-surat-nomor').value = `470 / ${randNum} / ${kode} / XI / 2026`;
+    }
+
+    function autoFillDataPemohon() {
+      const val = document.getElementById('input-surat-warga').value;
+      if (val === 'custom') {
+        document.getElementById('input-surat-nama').value = '';
+        document.getElementById('input-surat-nik').value = '';
+        document.getElementById('input-surat-alamat').value = '';
+        document.getElementById('input-surat-pekerjaan').value = '';
+        document.getElementById('input-surat-nama').focus();
+      } else {
+        const parts = val.split('|');
+        document.getElementById('input-surat-nama').value = parts[0] || '';
+        document.getElementById('input-surat-nik').value = parts[1] || '';
+        document.getElementById('input-surat-pekerjaan').value = parts[2] || '';
+        document.getElementById('input-surat-alamat').value = parts[3] || '';
+      }
+    }
+
+    function setKeperluanCepat(teks) {
+      document.getElementById('input-surat-keperluan').value = teks;
+    }
+
+    function handleSimpanSuratBaru(event) {
+      event.preventDefault();
+      const format = document.getElementById('input-surat-format').value;
+      const nama = document.getElementById('input-surat-nama').value.trim();
+      const nik = document.getElementById('input-surat-nik').value.trim();
+      const alamat = document.getElementById('input-surat-alamat').value.trim();
+      const pekerjaan = document.getElementById('input-surat-pekerjaan').value.trim();
+      const noSurat = document.getElementById('input-surat-nomor').value.trim();
+      const keperluan = document.getElementById('input-surat-keperluan').value.trim();
+      const urgensiRaw = document.getElementById('input-surat-urgensi').value;
+      const urgensiParts = urgensiRaw.split('|');
+      const urgensiNama = urgensiParts[0];
+      const urgensiClass = urgensiParts[1];
+
+      // Update counters
+      totalSuratCount++;
+      totalAntreanCount++;
+      document.getElementById('stat-total-surat').innerText = totalSuratCount;
+      document.getElementById('badge-top-surat').innerText = totalAntreanCount;
+      document.getElementById('badge-label-perlu').innerText = `Perlu Dicetak (${totalAntreanCount})`;
+      document.getElementById('badge-label-semua').innerText = `Semua (${totalAntreanCount + 5})`;
+      document.getElementById('antrean-counter-label').innerText = `${totalAntreanCount} warga menunggu pemrosesan dan pencetakan berkas`;
+
+      // Update Pratinjau Card
+      document.getElementById('preview-no-surat').innerText = noSurat;
+      document.getElementById('preview-keperluan').innerText = keperluan;
+
+      // Sisipkan Kartu Baru ke Antrean
+      const container = document.getElementById('antrean-surat-container');
+      const newCard = document.createElement('div');
+      newCard.className = "queue-card glass-card rounded-2xl p-5 border border-white/80 shadow-sm space-y-3 hover:shadow-md transition animate-fadeIn";
+      newCard.innerHTML = `
+        <div class="flex items-start justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${urgensiClass}">
+              ${urgensiNama}
+            </span>
+            <span class="text-[11px] text-slate-400">Baru saja</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Siap Cetak</span>
+          </span>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">${format}</h4>
+          <p class="text-xs text-slate-500 mt-0.5 italic">"${keperluan}"</p>
+        </div>
+
+        <div class="flex items-center space-x-3 pt-1 border-t border-slate-100">
+          <div class="w-10 h-10 rounded-full overflow-hidden bg-blue-100 text-blue-800 font-extrabold text-xs flex items-center justify-center ring-2 ring-blue-500/20 flex-shrink-0">
+            ${nama.substring(0, 2).toUpperCase()}
+          </div>
+          <div class="text-xs">
+            <p class="font-bold text-slate-900">${nama}</p>
+            <p class="text-[11px] font-mono text-slate-400">NIK: ${nik} • ${alamat}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+          <button onclick="cetakSuratResmi('${nama}', '${nik}', '${format}', '${keperluan}', '${alamat}', '${pekerjaan}', '${noSurat}')" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-xl text-xs font-extrabold shadow-sm flex items-center justify-center space-x-1.5 transition">
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak PDF</span>
+          </button>
+          <button type="button" class="btn-kirim-wa w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition">
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+            <span>Kirim WA</span>
+          </button>
+        </div>
+      `;
+
+      container.prepend(newCard);
+      tutupModalBuatSurat();
+      showToastNotification("Surat Berhasil Diterbitkan", `${format} atas nama ${nama} telah masuk antrean cetak.`);
+    }
+
+    // Official A4 Print Preparation
+    function cetakSuratResmi(nama, nik, format, keperluan, alamat, pekerjaan, noSurat) {
+      document.body.classList.remove('printing-waspas');
+      document.getElementById('p-judul-surat').innerText = format.toUpperCase();
+      document.getElementById('p-nomor-surat').innerText = noSurat || document.getElementById('preview-no-surat').innerText;
+      document.getElementById('p-nama').innerText = nama;
+      document.getElementById('p-nik').innerText = nik;
+      document.getElementById('p-pekerjaan').innerText = pekerjaan || "Wiraswasta / Pekerja";
+      document.getElementById('p-alamat').innerText = alamat || "RT 01 / RW 02 Desa Sukamaju";
+      document.getElementById('p-keperluan').innerText = keperluan;
+
+      showToastNotification("Membuka Dokumen A4", `Menyiapkan format resmi ${format} untuk dicetak.`);
+      setTimeout(() => {
+        window.print();
+      }, 400);
+    }
+
+    // ================= FITUR WHATSAPP OTOMATIS (VANILLA JS) =================
+    // Fungsi untuk mengekstrak data kartu secara dinamis dan membuka WhatsApp API menggunakan data LocalStorage
+    function handleKirimWA(buttonElement) {
+      if (!buttonElement) return;
+
+      // 1. Cari elemen kontainer kartu terdekat
+      const card = buttonElement.closest('.queue-card') || 
+                   buttonElement.closest('.glass-card') || 
+                   buttonElement.closest('.citizen-card') ||
+                   buttonElement.parentElement.parentElement;
+      if (!card) return;
+
+      // 2. Ambil jenis dokumen secara dinamis dari elemen <h4> terdekat di dalam kartu
+      const docElement = card.querySelector('h4');
+      const dokumen = docElement ? docElement.innerText.trim() : 'Surat Pengantar';
+
+      // 3. Ambil nama warga secara dinamis dari elemen nama di dalam kartu
+      let nama = 'Warga';
+      const nameElement = card.querySelector('p.font-bold') || 
+                          card.querySelector('.font-bold.text-slate-900') ||
+                          card.querySelector('h4.font-extrabold');
+      if (nameElement) {
+        // Hapus teks usia atau format kurung seperti "(61 th)"
+        nama = nameElement.innerText.replace(/\s*\([^)]*\)/g, '').trim();
+      }
+
+      // 4. Ambil nomor HP warga secara DINAMIS DARI LOCALSTORAGE
+      const wargaList = getDaftarWarga();
+      let citizen = null;
+
+      // Prioritas 1: Cocokkan berdasarkan NIK dari atribut data-nik pada kartu
+      const cardNik = card.getAttribute('data-nik');
+      if (cardNik) {
+        citizen = wargaList.find(w => w.nik === cardNik);
+      }
+      
+      // Prioritas 2: Cari jika NIK 16 digit tertera di teks kartu
+      if (!citizen) {
+        const textNikMatch = card.innerText.match(/3204\d{12}/);
+        if (textNikMatch) {
+          citizen = wargaList.find(w => w.nik === textNikMatch[0]);
+        }
+      }
+
+      // Prioritas 3: Cocokkan berdasarkan nama warga (case-insensitive)
+      if (!citizen && nama) {
+        const namaLower = nama.toLowerCase();
+        citizen = wargaList.find(w => w.nama.toLowerCase().includes(namaLower) || namaLower.includes(w.nama.toLowerCase()));
+      }
+
+      // Ambil nomor WhatsApp dari objek warga di LocalStorage, atau fallback ke atribut data-phone
+      let nomorWarga = (citizen && citizen.whatsapp) ? citizen.whatsapp : (card.getAttribute('data-phone') || '');
+
+      // VALIDASI: Bersihkan non-digit, jika dimulai dengan angka '0', ubah menjadi '62'
+      nomorWarga = normalisasiNomorWA(nomorWarga);
+
+      // Jika belum ada nomor di LocalStorage, berikan opsi input via prompt
+      if (!nomorWarga) {
+        const inputPrompt = prompt(`Nomor WhatsApp untuk ${nama} belum terdaftar di LocalStorage.\nSilakan masukkan nomor WhatsApp warga (contoh: 081234567890):`);
+        if (inputPrompt) {
+          nomorWarga = normalisasiNomorWA(inputPrompt);
+          if (citizen) {
+            citizen.whatsapp = nomorWarga;
+            simpanDaftarWarga(wargaList);
+            renderDaftarWarga();
+          }
+        } else {
+          showToastNotification("Gagal Kirim WhatsApp", `Nomor WhatsApp untuk ${nama} belum tersedia.`);
+          return;
+        }
+      }
+
+      // 5. Susun pesan otomatis sesuai format yang ditentukan
+      const pesanOtomatis = `Halo ${nama}, dokumen ${dokumen} Anda sudah selesai diproses dan siap diambil di Balai Desa Sukamaju.`;
+
+      // 6. Encode pesan ke format URL yang aman
+      const encodedPesan = encodeURIComponent(pesanOtomatis);
+
+      // 7. Bentuk URL WhatsApp resmi (https://wa.me/{NomorWarga}?text={PesanOtomatis})
+      const waUrl = `https://wa.me/${nomorWarga}?text=${encodedPesan}`;
+
+      // 8. Buka di tab baru menggunakan window.open()
+      window.open(waUrl, '_blank');
+
+      // Feedback toast notifikasi di dashboard admin
+      if (typeof showToastNotification === 'function') {
+        showToastNotification("WhatsApp Terbuka", `Membuka pesan WhatsApp ke nomor ${nomorWarga} (${nama}).`);
+      }
+    }
+
+    // Event Listener Delegasi: menangani klik pada semua tombol .btn-kirim-wa (termasuk kartu dinamis baru)
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('.btn-kirim-wa');
+      if (btn) {
+        e.preventDefault();
+        handleKirimWA(btn);
+      }
+    });
+
+    // Fallback fungsi kirimNotifikasiWA agar kompatibel jika dipanggil dengan parameter langsung
+    function kirimNotifikasiWA(arg1, arg2) {
+      if (arg1 && (arg1.target || arg1.nodeType)) {
+        const btn = arg1.target ? (arg1.target.closest('.btn-kirim-wa') || arg1.target) : arg1;
+        handleKirimWA(btn);
+      } else if (typeof arg1 === 'string') {
+        const nama = arg1;
+        const dokumen = arg2 || 'Surat Pengantar';
+        const wargaList = getDaftarWarga();
+        const c = wargaList.find(w => w.nama.toLowerCase().includes(nama.toLowerCase()));
+        let nomor = c && c.whatsapp ? c.whatsapp : '6281234567890';
+        nomor = normalisasiNomorWA(nomor);
+        const pesan = `Halo ${nama}, dokumen ${dokumen} Anda sudah selesai diproses dan siap diambil di Balai Desa Sukamaju.`;
+        window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`, '_blank');
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("Notifikasi WhatsApp Dikirim", `Membuka WhatsApp untuk ${nama} (${nomor}).`);
+        }
+      }
+    }
+
+    function showToastNotification(title, desc) {
+      const toast = document.getElementById('toast-notif');
+      document.getElementById('toast-title').innerText = title;
+      document.getElementById('toast-desc').innerText = desc;
+      toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-[-100px]', 'opacity-0');
+      }, 3500);
+    }
+
+    // Filter Real-Time Data Kependudukan (Pencarian + Filter Wilayah + Filter Bansos)
+    function filterWargaList() {
+      const searchInput = document.getElementById('input-search-warga');
+      const selectWilayah = document.getElementById('filter-wilayah');
+      const selectBansos = document.getElementById('filter-bansos');
+
+      const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+      const filterWilayah = (selectWilayah ? selectWilayah.value : 'semua').toLowerCase().trim();
+      const filterBansos = (selectBansos ? selectBansos.value : 'semua').toLowerCase().trim();
+
+      const cards = document.querySelectorAll('.citizen-card');
+      let matchCount = 0;
+
+      cards.forEach(card => {
+        const nama = (card.getAttribute('data-nama') || '').toLowerCase();
+        const nik = (card.getAttribute('data-nik') || '').toLowerCase();
+        const cardWilayah = (card.getAttribute('data-wilayah') || '').toLowerCase();
+        const cardBansos = (card.getAttribute('data-bansos') || '').toLowerCase();
+        const cardText = (card.innerText || '').toLowerCase();
+
+        // 1. Cek kecocokan teks pencarian (nama, NIK, profesi, atau isi kartu)
+        const matchSearch = !q || nama.includes(q) || nik.includes(q) || cardText.includes(q);
+
+        // 2. Cek kecocokan filter wilayah
+        const matchWilayah = (filterWilayah === 'semua') || cardWilayah.includes(filterWilayah) || cardText.includes(filterWilayah);
+
+        // 3. Cek kecocokan filter bansos
+        const matchBansos = (filterBansos === 'semua') || cardBansos.includes(filterBansos) || cardText.includes(filterBansos);
+
+        if (matchSearch && matchWilayah && matchBansos) {
+          card.style.display = '';
+          matchCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Tampilkan atau buat empty state jika tidak ada kartu yang cocok
+      let emptyState = document.getElementById('warga-empty-state');
+      if (!emptyState) {
+        emptyState = document.createElement('div');
+        emptyState.id = 'warga-empty-state';
+        emptyState.className = 'col-span-full glass-card rounded-2xl p-8 text-center space-y-3 hidden animate-fadeIn';
+        emptyState.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-xl">
+            <i class="fa-solid fa-user-slash"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-slate-800">Tidak ada data warga yang cocok</h4>
+            <p class="text-xs text-slate-400 mt-1">Coba sesuaikan kata kunci pencarian atau ganti pilihan filter di atas.</p>
+          </div>
+          <button type="button" onclick="resetFilterWarga()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm active:scale-95">
+            Reset Semua Filter
+          </button>
+        `;
+        const container = document.getElementById('warga-card-container');
+        if (container) container.appendChild(emptyState);
+      }
+
+      if (matchCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    // Reset filter kependudukan ke kondisi awal
+    function resetFilterWarga() {
+      const searchInput = document.getElementById('input-search-warga');
+      const selectWilayah = document.getElementById('filter-wilayah');
+      const selectBansos = document.getElementById('filter-bansos');
+      if (searchInput) searchInput.value = '';
+      if (selectWilayah) selectWilayah.value = 'semua';
+      if (selectBansos) selectBansos.value = 'semua';
+      filterWargaList();
+    }
+
+    // Quick Format Selection on Layanan Surat
+    function pilihFormatSuratCepat(jenis) {
+      const previewNo = document.getElementById('preview-no-surat');
+      const previewKep = document.getElementById('preview-keperluan');
+      if (jenis === 'SKTM') {
+        previewNo.innerText = "470 / 114 / SKTM / XI / 2026";
+        previewKep.innerText = "Keringanan Biaya Pendidikan / Beasiswa";
+        showToastNotification("Format SKTM Dipilih", "Pratinjau format surat telah diperbarui sesuai standar SKTM.");
+      } else if (jenis === 'DOMISILI') {
+        previewNo.innerText = "471 / 089 / SKD / XI / 2026";
+        previewKep.innerText = "Keterangan Tempat Tinggal Warga Tetap";
+        showToastNotification("Format Domisili Dipilih", "Pratinjau format surat diperbarui untuk Keterangan Domisili.");
+      } else if (jenis === 'USAHA') {
+        previewNo.innerText = "503 / 042 / SKU / XI / 2026";
+        previewKep.innerText = "Kelayakan Usaha Mikro Binaan Desa & Pengajuan Kredit";
+        showToastNotification("Format Usaha Dipilih", "Pratinjau format surat diperbarui untuk Izin Usaha Mikro.");
+      } else if (jenis === 'LAHIR') {
+        previewNo.innerText = "472 / 015 / SKL / XI / 2026";
+        previewKep.innerText = "Pencatatan Kelahiran Sipil Administrasi Desa";
+        showToastNotification("Format Kelahiran Dipilih", "Pratinjau format surat diperbarui untuk Keterangan Kelahiran.");
+      }
+    }
+
+    function filterStatusSurat(tipe) {
+      const btnPerlu = document.getElementById('tab-surat-perlu');
+      const btnSemua = document.getElementById('tab-surat-semua');
+      const btnSelesai = document.getElementById('tab-surat-selesai');
+
+      btnPerlu.className = "px-3.5 py-1.5 rounded-full bg-white/15 text-white hover:bg-white/25 border border-white/20 transition";
+      btnSemua.className = "px-3.5 py-1.5 rounded-full bg-white/15 text-white hover:bg-white/25 border border-white/20 transition";
+      btnSelesai.className = "px-3.5 py-1.5 rounded-full bg-white/15 text-white hover:bg-white/25 border border-white/20 transition";
+
+      if (tipe === 'perlu') {
+        btnPerlu.className = "px-3.5 py-1.5 rounded-full bg-white text-emerald-900 shadow-sm flex items-center space-x-1.5 transition";
+      } else if (tipe === 'semua') {
+        btnSemua.className = "px-3.5 py-1.5 rounded-full bg-white text-emerald-900 shadow-sm transition";
+      } else {
+        btnSelesai.className = "px-3.5 py-1.5 rounded-full bg-white text-emerald-900 shadow-sm transition";
+      }
+    }
+
+    // SPK WASPAS Functions
+    function eksekusiHitungUlangWASPAS() {
+      showToastNotification("Menjalankan Algoritma WASPAS", "Perhitungan WSM, WPM, dan Skor Preferensi Qi telah diperbarui secara optimal (λ = 0.5).");
+    }
+
+    function bukaDetailSkorWASPAS(nama, qi, wsm, wpm, rank) {
+      document.getElementById('m-waspas-nama').innerText = `${nama} (Peringkat ${rank})`;
+      document.getElementById('m-waspas-qi').innerText = qi;
+      document.getElementById('m-waspas-wsm').innerText = wsm;
+      document.getElementById('m-waspas-wpm').innerText = wpm;
+      document.getElementById('modal-detail-waspas').classList.remove('hidden');
+    }
+
+    function tutupDetailSkorWASPAS() {
+      document.getElementById('modal-detail-waspas').classList.add('hidden');
+    }
+
+    function escapeHtmlWaspas(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getDataRankingWASPAS() {
+      const detailButtons = document.querySelectorAll('#screen-waspas button[onclick^="bukaDetailSkorWASPAS("]');
+      return Array.from(detailButtons).map((btn, idx) => {
+        const onclickAttr = btn.getAttribute('onclick') || '';
+        const match = onclickAttr.match(/bukaDetailSkorWASPAS\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/);
+
+        const nama = match ? match[1] : '-';
+        const qi = match ? match[2] : '-';
+        const wsm = match ? match[3] : '-';
+        const wpm = match ? match[4] : '-';
+        const rank = match ? match[5] : String(idx + 1);
+
+        const card = btn.closest('.glass-card');
+        const usahaEl = card ? card.querySelector('p.text-xs.text-slate-500') : null;
+        const identitasEl = card ? card.querySelector('span.font-mono') : null;
+        const statusEl = card ? card.querySelector('.text-right span') : null;
+
+        const usaha = usahaEl ? usahaEl.innerText.trim() : '-';
+        const identitasFull = identitasEl ? identitasEl.innerText.trim() : '-';
+        const identitasParts = identitasFull.split('•').map(s => s.trim());
+        const identitas = identitasParts[0] || identitasFull;
+        const desil = identitasParts[1] || '-';
+        const status = statusEl ? statusEl.innerText.trim() : '-';
+
+        return {
+          rank,
+          nama,
+          qi,
+          wsm,
+          wpm,
+          usaha,
+          identitasFull,
+          identitas,
+          desil,
+          status
+        };
+      });
+    }
+
+    function eksporRekomendasiWASPASPDF() {
+      const rankingList = getDataRankingWASPAS();
+      if (rankingList.length === 0) {
+        showToastNotification("Data Tidak Tersedia", "Data peringkat WASPAS tidak ditemukan untuk diekspor.");
+        return;
+      }
+
+      const selectWarga = document.getElementById('select-warga-waspas-pdf');
+      if (selectWarga) {
+        selectWarga.innerHTML = rankingList.map(item =>
+          `<option value="${escapeHtmlWaspas(item.nama)}">Peringkat #${escapeHtmlWaspas(item.rank)} - ${escapeHtmlWaspas(item.nama)} (Qi: ${escapeHtmlWaspas(item.qi)})</option>`
+        ).join('');
+      }
+
+      const radioSemua = document.querySelector('input[name="mode-ekspor-waspas"][value="semua"]');
+      if (radioSemua) radioSemua.checked = true;
+      togglePilihanWargaWASPAS();
+
+      const modal = document.getElementById('modal-ekspor-waspas');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function tutupModalEksporWASPAS() {
+      const modal = document.getElementById('modal-ekspor-waspas');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function togglePilihanWargaWASPAS() {
+      const selectedMode = document.querySelector('input[name="mode-ekspor-waspas"]:checked');
+      const wrapSelect = document.getElementById('wrap-pilih-warga-waspas');
+      if (!wrapSelect) return;
+
+      if (selectedMode && selectedMode.value === 'satu') {
+        wrapSelect.classList.remove('hidden');
+      } else {
+        wrapSelect.classList.add('hidden');
+      }
+    }
+
+    function prosesEksporWASPASPDF() {
+      const rankingList = getDataRankingWASPAS();
+      if (rankingList.length === 0) {
+        showToastNotification("Data Tidak Tersedia", "Data peringkat WASPAS tidak ditemukan untuk diekspor.");
+        return;
+      }
+
+      const selectedModeEl = document.querySelector('input[name="mode-ekspor-waspas"]:checked');
+      const mode = selectedModeEl ? selectedModeEl.value : 'semua';
+
+      const judulEl = document.getElementById('print-waspas-judul');
+      const introEl = document.getElementById('print-waspas-intro');
+      const tableSemua = document.getElementById('print-waspas-table');
+      const tbodySemua = document.getElementById('print-waspas-tbody');
+      const detailSatu = document.getElementById('print-waspas-single-detail');
+      const tglEl = document.getElementById('print-waspas-tanggal');
+
+      if (mode === 'satu') {
+        const selectWarga = document.getElementById('select-warga-waspas-pdf');
+        const selectedNama = selectWarga ? selectWarga.value : '';
+        const target = rankingList.find(item => item.nama === selectedNama);
+
+        if (!target) {
+          showToastNotification("Warga Belum Dipilih", "Silakan pilih satu nama warga yang valid dari daftar.");
+          return;
+        }
+
+        if (judulEl) judulEl.innerText = "BERITA ACARA HASIL REKOMENDASI WASPAS (PERORANGAN)";
+        if (introEl) {
+          introEl.innerHTML = 'Berdasarkan hasil evaluasi multi-kriteria menggunakan metode <em>Weighted Aggregated Sum Product Assessment</em> (WASPAS) dengan bobot kriteria yang ditetapkan (Pendapatan [Cost]: 30%, Tanggungan [Benefit]: 25%, Kelayakan Tempat: 25%, Potensi Usaha: 20%), berikut adalah rincian hasil rekomendasi untuk warga terpilih:';
+        }
+
+        document.getElementById('print-single-rank').innerText = `Peringkat ${target.rank}`;
+        document.getElementById('print-single-nama').innerText = target.nama;
+        document.getElementById('print-single-identitas').innerText = target.identitas;
+        document.getElementById('print-single-desil').innerText = target.desil;
+        document.getElementById('print-single-usaha').innerText = target.usaha;
+        document.getElementById('print-single-wsm').innerText = target.wsm;
+        document.getElementById('print-single-wpm').innerText = target.wpm;
+        document.getElementById('print-single-qi').innerText = target.qi;
+        document.getElementById('print-single-status').innerText = target.status;
+
+        if (tableSemua) tableSemua.classList.add('hidden');
+        if (detailSatu) detailSatu.classList.remove('hidden');
+
+        showToastNotification("Ekspor PDF Satu Warga", `Menyiapkan dokumen rekomendasi WASPAS untuk ${target.nama} (Peringkat ${target.rank}).`);
+      } else {
+        if (!tbodySemua) return;
+
+        if (judulEl) judulEl.innerText = "BERITA ACARA REKOMENDASI PENERIMA BANTUAN MODAL UMKM DESA";
+        if (introEl) {
+          introEl.innerHTML = 'Berdasarkan hasil evaluasi multi-kriteria menggunakan metode <em>Weighted Aggregated Sum Product Assessment</em> (WASPAS) dengan bobot kriteria yang ditetapkan (Pendapatan [Cost]: 30%, Tanggungan [Benefit]: 25%, Kelayakan Tempat: 25%, Potensi Usaha: 20%), berikut adalah daftar peringkat rekomendasi calon penerima bantuan stimulan modal UMKM Desa Sukamaju:';
+        }
+
+        tbodySemua.innerHTML = rankingList.map(item => `
+          <tr>
+            <td style="text-align: center; font-weight: bold;">${escapeHtmlWaspas(item.rank)}</td>
+            <td>
+              <div style="font-weight: bold;">${escapeHtmlWaspas(item.nama)}</div>
+              <div style="font-size: 9.5pt; color: #334155;">${escapeHtmlWaspas(item.usaha)}</div>
+            </td>
+            <td style="font-family: monospace; font-size: 9pt;">${escapeHtmlWaspas(item.identitasFull)}</td>
+            <td style="text-align: center; font-family: monospace;">${escapeHtmlWaspas(item.wsm)}</td>
+            <td style="text-align: center; font-family: monospace;">${escapeHtmlWaspas(item.wpm)}</td>
+            <td style="text-align: center; font-family: monospace; font-weight: bold;">${escapeHtmlWaspas(item.qi)}</td>
+            <td style="text-align: center; font-weight: bold;">${escapeHtmlWaspas(item.status)}</td>
+          </tr>
+        `).join('');
+
+        if (tableSemua) tableSemua.classList.remove('hidden');
+        if (detailSatu) detailSatu.classList.add('hidden');
+
+        showToastNotification("Ekspor Berita Acara Rekomendasi", "Menyiapkan Berita Acara Penetapan Penerima Stimulan Modal UMKM Desa format PDF.");
+      }
+
+      if (tglEl) {
+        const now = new Date();
+        tglEl.innerText = now.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      tutupModalEksporWASPAS();
+      document.body.classList.add('printing-waspas');
+
+      const cleanupPrintMode = () => {
+        document.body.classList.remove('printing-waspas');
+        window.removeEventListener('afterprint', cleanupPrintMode);
+      };
+      window.addEventListener('afterprint', cleanupPrintMode);
+
+      setTimeout(() => {
+        window.print();
+      }, 300);
+    }
+
+    function simpanKeArsipDesa() {
+      showToastNotification("Tersimpan ke Arsip", "Laporan perangkingan WASPAS resmi tersimpan ke basis data arsip keputusan desa.");
+    }
+
+    // ================= AUTHENTICATION & MULTI-ROLE SYSTEM =================
+    const AKUN_TERDAFTAR = {
+      admin: {
+        username: 'admin@sukamaju.desa.id',
+        password: 'admin',
+        nama: 'Bpk. Ahmad',
+        role: 'Admin Desa Sukamaju',
+        roleBadge: 'Admin Pelayanan',
+        nip: 'NIP. 19840512 201001 1 003',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80'
+      },
+      kades: {
+        username: 'kades@sukamaju.desa.id',
+        password: 'kades',
+        nama: 'Bpk. H. Suryana, S.Sos',
+        role: 'Kepala Desa Sukamaju',
+        roleBadge: 'Kepala Desa / Verifikator',
+        nip: 'NIP. 19760814 200501 1 002',
+        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80'
+      },
+      warga: {
+        username: 'warga@sukamaju.desa.id',
+        password: 'warga',
+        nama: 'Bpk. Supardi',
+        role: 'Warga / Pelaku UMKM',
+        roleBadge: 'Warga Terdaftar',
+        nip: 'NIK. 3204120803780001',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80'
+      }
+    };
+
+    let currentUser = null;
+
+    function initAuth() {
+      const saved = localStorage.getItem('desa_current_user');
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          applyUserProfile(currentUser);
+          tampilkanDashboard();
+        } catch (e) {
+          tampilkanLogin();
+        }
+      } else {
+        tampilkanLogin();
+      }
+    }
+
+    function tampilkanLogin() {
+      document.getElementById('screen-login').classList.remove('hidden');
+      document.getElementById('main-app-header').classList.add('hidden');
+      document.getElementById('main-app-content').classList.add('hidden');
+      bukaMenuLogin();
+    }
+
+    function bukaMenuRegister() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-register').classList.remove('hidden');
+      document.getElementById('auth-title').innerText = "Pendaftaran Akun Baru";
+      document.getElementById('auth-subtitle').innerText = "Lengkapi nama lengkap, email, dan kata sandi untuk mendaftar akun baru.";
+      document.getElementById('reg-nama').focus();
+    }
+
+    function bukaMenuLogin() {
+      document.getElementById('view-register').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('auth-title').innerText = "Portal Masuk Sistem";
+      document.getElementById('auth-subtitle').innerText = "Silakan masuk dengan email/NIK dan kata sandi yang sudah terdaftar.";
+    }
+
+    function handleFormRegister(e) {
+      e.preventDefault();
+      const nama = document.getElementById('reg-nama').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const nik = document.getElementById('reg-nik').value.trim();
+      const hp = document.getElementById('reg-hp').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      const passConfirm = document.getElementById('reg-pass-confirm').value;
+
+      if (!nama || !email || !nik || !hp || !pass) {
+        showToastNotification("Peringatan", "Mohon lengkapi semua kolom pendaftaran.");
+        return;
+      }
+
+      if (nik.length < 16 || isNaN(nik)) {
+        showToastNotification("NIK Tidak Sesuai", "Nomor Induk Kependudukan (NIK) wajib berjumlah 16 digit angka.");
+        return;
+      }
+
+      if (pass !== passConfirm) {
+        showToastNotification("Sandi Tidak Cocok", "Konfirmasi kata sandi tidak sama dengan kata sandi yang Anda masukkan.");
+        return;
+      }
+
+      const newUser = {
+        username: email,
+        nik: nik,
+        email: email,
+        password: pass,
+        nama: nama,
+        role: 'Warga Desa Sukamaju',
+        roleBadge: 'Warga Terdaftar',
+        nip: `NIK. ${nik}`,
+        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+        hp: hp
+      };
+
+      // Simpan ke database akun (dapat diakses via email maupun NIK)
+      AKUN_TERDAFTAR[email] = newUser;
+      AKUN_TERDAFTAR[nik] = newUser;
+
+      // Tambahkan ke dropdown pemohon e-surat
+      const selectWarga = document.getElementById('input-surat-warga');
+      if (selectWarga) {
+        const opt = document.createElement('option');
+        opt.value = `${nama}|${nik}|Wiraswasta / Warga|RT 01 / RW 02 Dusun Krajan`;
+        opt.innerText = `${nama} (NIK: ${nik})`;
+        selectWarga.prepend(opt);
+      }
+
+      // Reset form registrasi
+      document.getElementById('form-register-app').reset();
+
+      // Sesuai permintaan pengguna: Kembali lagi ke menu login untuk mengisi email dan password yang sudah terdaftar tadi
+      bukaMenuLogin();
+
+      // Isi otomatis kolom email/identitas di Menu Login dengan email yang baru saja didaftarkan
+      document.getElementById('login-input-identitas').value = email;
+      document.getElementById('login-input-password').value = '';
+      document.getElementById('login-input-password').focus();
+
+      showToastNotification("Pendaftaran Berhasil!", `Akun ${email} berhasil terdaftar. Silakan masukkan kata sandi Anda untuk masuk.`);
+    }
+
+    // ================= KONFIGURASI SUPABASE BAAS (VANILLA JS) =================
+    // Ganti SUPABASE_URL dan SUPABASE_ANON_KEY dengan kredensial proyek Supabase Anda
+    const SUPABASE_URL = window.SUPABASE_URL || 'https://xyzcompany.supabase.co';
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
+
+    // Inisialisasi Supabase Client jika SDK tersedia dari CDN
+    const supabaseClient = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    function tampilkanDashboard() {
+      document.getElementById('screen-login').classList.add('hidden');
+      const topBanner = document.getElementById('top-security-banner');
+      if (topBanner) topBanner.classList.remove('hidden');
+      document.getElementById('main-app-header').classList.remove('hidden');
+      document.getElementById('main-app-content').classList.remove('hidden');
+    }
+
+    function tampilkanLogin() {
+      document.getElementById('screen-login').classList.remove('hidden');
+      const topBanner = document.getElementById('top-security-banner');
+      if (topBanner) topBanner.classList.add('hidden');
+      document.getElementById('main-app-header').classList.add('hidden');
+      document.getElementById('main-app-content').classList.add('hidden');
+      bukaMenuLogin();
+    }
+
+    function applyUserProfile(user) {
+      if (!user) return;
+      const avatarEl = document.getElementById('header-user-avatar');
+      if (avatarEl) avatarEl.src = user.avatar;
+      const avatarMob = document.getElementById('header-user-avatar-mobile');
+      if (avatarMob) avatarMob.src = user.avatar;
+      const avatarPreview = document.getElementById('menu-user-avatar-preview');
+      if (avatarPreview) avatarPreview.src = user.avatar;
+
+      const headerName = document.getElementById('header-user-name');
+      if (headerName) headerName.innerText = user.nama;
+      const headerRole = document.getElementById('header-user-role');
+      if (headerRole) headerRole.innerText = user.roleBadge || user.role;
+
+      const welcomeName = document.getElementById('welcome-user-name');
+      if (welcomeName) welcomeName.innerText = user.nama;
+      const welcomeRole = document.getElementById('welcome-user-role');
+      if (welcomeRole) welcomeRole.innerText = user.role;
+
+      const menuName = document.getElementById('menu-user-name');
+      if (menuName) menuName.innerText = user.nama;
+      const menuId = document.getElementById('menu-user-id');
+      if (menuId) menuId.innerText = user.nip;
+      const menuBadge = document.getElementById('menu-user-role-badge');
+      if (menuBadge) menuBadge.innerText = `${user.roleBadge || user.role} • Aktif`;
+    }
+
+    // ================= FITUR FOTO PROFIL PERMANEN (SUPABASE STORAGE & DB) =================
+    
+    // Memicu elemen <input type="file" accept="image/*"> tersembunyi
+    function triggerPilihFoto() {
+      const fileInput = document.getElementById('input-upload-avatar');
+      if (fileInput) {
+        fileInput.click();
+      }
+    }
+
+    // Fungsi asinkron mengunggah file foto ke Supabase Storage (bucket: 'avatars')
+    // dan update Public URL ke tabel 'users' kolom 'avatar_url'
+    async function handleUploadFotoProfil(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToastNotification("Format File Salah", "Mohon pilih file gambar (JPG, PNG, GIF, WEBP).");
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        showToastNotification("Ukuran Terlalu Besar", "Ukuran foto profil maksimal adalah 2 MB.");
+        return;
+      }
+
+      showToastNotification("Mengunggah...", "Sedang mengunggah foto profil ke Supabase Storage...");
+
+      const userId = currentUser ? (currentUser.id || currentUser.nik || currentUser.username || 'user_guest') : 'user_guest';
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${userId}_${Date.now()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      let publicUrl = '';
+
+      try {
+        // Cek jika kredensial Supabase live tersedia
+        if (supabaseClient && SUPABASE_URL !== 'https://xyzcompany.supabase.co') {
+          // 1. Upload ke Supabase Storage (bucket: 'avatars')
+          const { data: uploadData, error: uploadError } = await supabaseClient.storage
+            .from('avatars')
+            .upload(filePath, file, {
+              cacheControl: '3600',
+              upsert: true
+            });
+
+          if (uploadError) {
+            throw new Error(uploadError.message);
+          }
+
+          // 2. Ambil Public URL foto dari bucket 'avatars'
+          const { data: urlData } = supabaseClient.storage
+            .from('avatars')
+            .getPublicUrl(filePath);
+
+          publicUrl = urlData.publicUrl;
+
+          // 3. Update 'avatar_url' ke tabel 'users' di Supabase berdasarkan ID pengguna yang sedang login
+          const { error: dbError } = await supabaseClient
+            .from('users')
+            .update({ avatar_url: publicUrl })
+            .eq('id', userId);
+
+          if (dbError) {
+            console.warn("Info Supabase DB: Kolom avatar_url di tabel users belum terhubung, foto tetap tersimpan di Storage:", dbError.message);
+          }
+        } else {
+          // Fallback lokal instan jika akun Supabase belum diisi token live
+          publicUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(e.target.result);
+            reader.readAsDataURL(file);
+          });
+        }
+
+        // 4. Update tag <img> profil di header dan dropdown secara langsung
+        updateTampilanAvatar(publicUrl);
+
+        // 5. Simpan avatar permanen ke currentUser dan localStorage agar tidak hilang saat reload
+        if (currentUser) {
+          currentUser.avatar = publicUrl;
+          localStorage.setItem('desa_current_user', JSON.stringify(currentUser));
+          localStorage.setItem(`avatar_${userId}`, publicUrl);
+        }
+
+        showToastNotification("Foto Profil Diperbarui", "Foto profil baru berhasil disimpan secara permanen!");
+
+        // Tutup menu dropdown
+        const menu = document.getElementById('dropdown-profil-menu');
+        if (menu) menu.classList.add('hidden');
+
+      } catch (error) {
+        console.error("Error upload avatar Supabase:", error);
+        showToastNotification("Gagal Mengunggah", error.message || "Terjadi kendala saat mengunggah foto ke Supabase.");
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function updateTampilanAvatar(url) {
+      if (!url) return;
+      const headerAvatar = document.getElementById('header-user-avatar');
+      if (headerAvatar) headerAvatar.src = url;
+
+      const mobileAvatar = document.getElementById('header-user-avatar-mobile');
+      if (mobileAvatar) mobileAvatar.src = url;
+
+      const previewAvatar = document.getElementById('menu-user-avatar-preview');
+      if (previewAvatar) previewAvatar.src = url;
+    }
+
+    // Inisialisasi saat halaman dimuat (window.onload):
+    // Mengambil 'avatar_url' dari Supabase dan mengganti 'src' pada tag <img> profil agar permanen
+    async function inisialisasiAvatarPermanen() {
+      if (!currentUser) return;
+      const userId = currentUser.id || currentUser.nik || currentUser.username;
+      if (!userId) return;
+
+      // Cek cache lokal avatar terlebih dahulu untuk kecepatan render
+      const cachedAvatar = localStorage.getItem(`avatar_${userId}`) || currentUser.avatar;
+      if (cachedAvatar) {
+        updateTampilanAvatar(cachedAvatar);
+      }
+
+      // Ambil data terbaru dari Supabase tabel 'users'
+      if (supabaseClient && SUPABASE_URL !== 'https://xyzcompany.supabase.co') {
+        try {
+          const { data, error } = await supabaseClient
+            .from('users')
+            .select('avatar_url')
+            .eq('id', userId)
+            .single();
+
+          if (data && data.avatar_url) {
+            updateTampilanAvatar(data.avatar_url);
+            currentUser.avatar = data.avatar_url;
+            localStorage.setItem('desa_current_user', JSON.stringify(currentUser));
+            localStorage.setItem(`avatar_${userId}`, data.avatar_url);
+          }
+        } catch (err) {
+          console.warn("Gagal memuat avatar dari Supabase:", err);
+        }
+      }
+    }
+
+    function handleFormLogin(e) {
+      e.preventDefault();
+      const idInput = document.getElementById('login-input-identitas').value.trim().toLowerCase();
+      const passInput = document.getElementById('login-input-password').value.trim();
+      
+      let targetUser = AKUN_TERDAFTAR[idInput] || null;
+      if (!targetUser) {
+        if (idInput.includes('kades') || idInput.includes('suryana')) {
+          targetUser = AKUN_TERDAFTAR.kades;
+        } else if (idInput.includes('warga') || idInput.includes('supardi') || idInput.startsWith('3204')) {
+          targetUser = AKUN_TERDAFTAR.warga;
+        } else {
+          targetUser = AKUN_TERDAFTAR.admin;
+        }
+      }
+
+      if (targetUser && targetUser.password && passInput !== targetUser.password) {
+        showToastNotification("Kata Sandi Salah", "Kata sandi yang Anda masukkan tidak cocok dengan akun terdaftar.");
+        return;
+      }
+
+      loginUser(targetUser);
+    }
+
+    function loginCepat(key) {
+      const user = AKUN_TERDAFTAR[key] || AKUN_TERDAFTAR.admin;
+      document.getElementById('login-input-identitas').value = user.username;
+      document.getElementById('login-input-password').value = user.password;
+      loginUser(user);
+    }
+
+    function loginUser(user) {
+      currentUser = user;
+      localStorage.setItem('desa_current_user', JSON.stringify(user));
+      applyUserProfile(user);
+      inisialisasiAvatarPermanen();
+      
+      const menu = document.getElementById('dropdown-profil-menu');
+      if (menu) menu.classList.add('hidden');
+
+      tampilkanDashboard();
+      handleNavAction('beranda');
+      showToastNotification(`Selamat Datang, ${user.nama}`, `Anda berhasil masuk sebagai ${user.role}.`);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('desa_current_user');
+      currentUser = null;
+      const menu = document.getElementById('dropdown-profil-menu');
+      if (menu) menu.classList.add('hidden');
+      tampilkanLogin();
+      showToastNotification("Sesi Berakhir", "Anda telah berhasil keluar dari akun sistem desa.");
+    }
+
+    function toggleDropdownProfil(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('dropdown-profil-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('login-input-password');
+      const eye = document.getElementById('btn-toggle-eye');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.className = 'fa-regular fa-eye-slash text-xs text-blue-600';
+      } else {
+        input.type = 'password';
+        eye.className = 'fa-regular fa-eye text-xs text-slate-400';
+      }
+    }
+
+    // Close dropdown on click outside
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('dropdown-profil-menu');
+      const btnDesk = document.getElementById('btn-profil-user-desktop');
+      const btnMob = document.getElementById('header-user-avatar-mobile');
+      if (menu && !menu.classList.contains('hidden')) {
+        if (!menu.contains(e.target) && (!btnDesk || !btnDesk.contains(e.target)) && (!btnMob || !btnMob.contains(e.target))) {
+          menu.classList.add('hidden');
+        }
+      }
+    });
+
+    // Inisialisasi status autentikasi & database warga saat DOM selesai dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+      initAuth();
+      inisialisasiAvatarPermanen();
+      renderDaftarWarga();
+    });
+
+    // Inisialisasi saat window selesai load
+    window.addEventListener('load', () => {
+      inisialisasiAvatarPermanen();
+      renderDaftarWarga();
+    });
+  </script>
+</body>
+</html>

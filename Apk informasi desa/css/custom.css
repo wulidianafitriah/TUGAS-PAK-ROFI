@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+  /* Perpaduan Gradien Biru Cerah & Biru Awan (Cloud Blue Blend) */
+  background: linear-gradient(135deg, #1e40af 0%, #0284c7 35%, #38bdf8 70%, #e0f2fe 100%);
+  background-attachment: fixed;
+}
+
+/* Dribbble Style Glassmorphism Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+}
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+/* High Contrast Blue Icon Container */
+.action-blue-icon {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.15);
+}
+::-webkit-scrollbar-thumb {
+  background: #38bdf8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0284c7;
+}
+
+/* SUS Gauge */
+.sus-circle-gauge {
+  background: conic-gradient(#0284c7 0% 74.5%, #e2e8f0 74.5% 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sus-circle-gauge-inner {
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Smooth Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ================= FORMAT CETAK RESMI (A4 PRINT VIEW) ================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  body:not(.printing-waspas) #print-area,
+  body:not(.printing-waspas) #print-area * {
+    visibility: visible;
+  }
+  body:not(.printing-waspas) #print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20mm;
+    background: white !important;
+    color: black !important;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    display: block !important;
+  }
+  body.printing-waspas #print-area-waspas,
+  body.printing-waspas #print-area-waspas * {
+    visibility: visible;
+  }
+  body.printing-waspas #print-area-waspas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 18mm 20mm;
+    background: white !important;
+    color: black !important;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 11pt;
+    line-height: 1.45;
+    display: block !important;
+  }
+  #print-area-waspas table.waspas-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px 0;
+    font-size: 10pt;
+  }
+  #print-area-waspas table.waspas-print-table th,
+  #print-area-waspas table.waspas-print-table td {
+    border: 1px solid #1e293b;
+    padding: 6px 8px;
+    vertical-align: top;
+  }
+  #print-area-waspas table.waspas-print-table th {
+    background-color: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-weight: bold;
+    text-align: center;
+  }
+  #print-area-waspas table.waspas-print-table tr {
+    page-break-inside: avoid;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
